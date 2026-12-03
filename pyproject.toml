@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "site-twin"
+version = "0.2.0"
+description = "When is a simulation scene of a real place good enough to test a robot in: a spec, a measure, and a builder that meets them."
+readme = "README.md"
+keywords = ["digital twin", "robotics", "simulation", "OpenUSD", "SimReady", "lidar", "sim-to-real"]
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "pillow>=10",
+    "pyyaml>=6",
+    "usd-core>=25.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "rosbags>=0.10"]  # with amr-cockpit installed too (not public yet), the tests also check the cells against its own counting
+validate = ["simready-validate>=2026.10"]
+rosbag = ["rosbags>=0.10"]  # from-rosbag: a ROS 2 recording made a source, read without ROS
+mcp = ["mcp>=2"]  # the judging as tools an assistant calls (site_twin.mcp_server)
+
+[tool.setuptools.packages.find]
+include = ["site_twin*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
