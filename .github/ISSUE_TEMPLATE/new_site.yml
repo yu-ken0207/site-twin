@@ -1,0 +1,40 @@
+name: Building a scene of my own place
+description: Asking whether, and how, your robot's or phone's data can be built into a scene.
+labels: [new site]
+body:
+  - type: dropdown
+    id: capture
+    attributes:
+      label: What captured the place
+      options:
+        - A ground robot with a planar lidar
+        - A robot with a 3D lidar
+        - A phone or tablet with a lidar
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: sensors
+    attributes:
+      label: Sensors and how the data is kept
+      description: Cameras, depth, lidar and their mounting; a ROS 2 recording (with its topics), or files of your own.
+    validations:
+      required: true
+  - type: dropdown
+    id: grade
+    attributes:
+      label: The grade wanted
+      description: See docs/SITE_SCENE_SPEC.md.
+      options:
+        - Navigation grade (walls and what stands, for driving)
+        - Full grade (each piece of furniture on its own)
+        - Overhead grade (from a phone)
+        - Not sure yet
+  - type: textarea
+    id: place
+    attributes:
+      label: The place
+      description: What kind of place, how large, and what the scene is to be used for.
+  - type: markdown
+    attributes:
+      value: Issues may be written in English or in Chinese. Please do not attach photos with people or screens in them.

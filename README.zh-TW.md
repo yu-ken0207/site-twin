@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+[![tests](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **一個真實場地的模擬場景，要做到什麼程度，才夠拿來測機器人？**
 
 site-twin 用三樣東西回答：

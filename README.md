@@ -2,6 +2,10 @@
 
 [繁體中文](README.zh-TW.md)
 
+[![tests](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **When is a simulation scene of a real place good enough to test a robot in?**
 
 site-twin is an answer in three parts:

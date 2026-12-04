@@ -1,0 +1,35 @@
+name: Something does not work
+description: A command fails, or gives what it should not.
+labels: [bug]
+body:
+  - type: textarea
+    id: ran
+    attributes:
+      label: What was run
+      description: The command, as typed.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The output or the error, in full if it is not long.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected instead
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: site-twin, Python, the operating system and the machine (x86 or ARM); Isaac Sim if a check used it.
+      placeholder: site-twin 0.2.0, Python 3.12, Ubuntu 24.04 on x86, Isaac Sim 5.1
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Issues may be written in English or in Chinese.
