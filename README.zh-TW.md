@@ -3,6 +3,7 @@
 [English](README.md)
 
 [![tests](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/site-twin)](https://pypi.org/project/site-twin/)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -57,7 +58,7 @@ https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
 ## 量一份你已經有的場景
 
 ```bash
-git clone https://github.com/yu-ken0207/site-twin && cd site-twin && pip install .
+pip install site-twin
 python -m site_twin measure-scene 你的場景.usd 你的來源資料夾 趟A 趟B --picture gap.png
 ```
 

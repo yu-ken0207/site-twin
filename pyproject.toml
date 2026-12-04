@@ -11,6 +11,18 @@ keywords = ["digital twin", "robotics", "simulation", "OpenUSD", "SimReady", "li
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+authors = [{ name = "yu-ken0207" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+]
 dependencies = [
     "numpy>=1.26",
     "opencv-python-headless>=4.9",
@@ -24,6 +36,12 @@ dev = ["pytest>=8", "rosbags>=0.10"]  # with amr-cockpit installed too (not publ
 validate = ["simready-validate>=2026.10"]
 rosbag = ["rosbags>=0.10"]  # from-rosbag: a ROS 2 recording made a source, read without ROS
 mcp = ["mcp>=2"]  # the judging as tools an assistant calls (site_twin.mcp_server)
+
+[project.urls]
+Homepage = "https://github.com/yu-ken0207/site-twin"
+Documentation = "https://github.com/yu-ken0207/site-twin/blob/main/docs/GETTING_STARTED.md"
+Issues = "https://github.com/yu-ken0207/site-twin/issues"
+Changelog = "https://github.com/yu-ken0207/site-twin/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["site_twin*"]

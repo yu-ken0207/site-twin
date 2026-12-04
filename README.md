@@ -3,6 +3,7 @@
 [繁體中文](README.zh-TW.md)
 
 [![tests](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/site-twin)](https://pypi.org/project/site-twin/)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -65,7 +66,7 @@ judged from the robot's photos. Rendered in Isaac Sim.
 ## Measure a scene you already have
 
 ```bash
-git clone https://github.com/yu-ken0207/site-twin && cd site-twin && pip install .
+pip install site-twin
 python -m site_twin measure-scene your_scene.usd your_source RUN_A RUN_B --picture gap.png
 ```
 

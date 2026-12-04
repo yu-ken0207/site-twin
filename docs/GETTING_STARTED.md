@@ -23,7 +23,7 @@ The output is USD; Isaac Sim loads it as it is.
 | iPhone, iPad with lidar | `python -m site_twin from-phone polycam FOLDER my_site --body x0,x1,y0,y1 --lidar-height M` (the robot the scene is for) | Polycam, one office room 8 m long: builds and is placed on a robot's map; chair bases are not scanned whole |
 | Anything else | Lay it out as INPUT_SPEC section 4 says (the office came in this way: a small robot, our own recorder, a converter written for it) | The office, to the full grade, 43 pieces |
 
-**About ROS 2 recordings** (`pip install '.[rosbag]'`; ROS itself is not needed):
+**About ROS 2 recordings** (`pip install 'site-twin[rosbag]'`; ROS itself is not needed):
 
 - The robot must have been localising while it was recorded (AMCL, or a SLAM in localisation mode): the recording
   has to hold `/tf` from `map` to `base_link`. With wheel odometry alone the pose drifts, walls come out bent and
@@ -50,11 +50,11 @@ my_site/
 ## 3. Install
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install .
+python3 -m venv .venv && .venv/bin/pip install site-twin
 .venv/bin/python -m site_twin get-people-model     # the model that masks people; fetched once
 ```
 
-- Extras: `'.[rosbag]'` to read ROS 2 recordings, `'.[mcp]'` for the judging tools, `'.[validate]'` to check the
+- Extras: `'site-twin[rosbag]'` to read ROS 2 recordings, `'site-twin[mcp]'` for the judging tools, `'site-twin[validate]'` to check the
   SimReady rules (Asset Conformance); for Asset Conformance also fetch NVIDIA's rules once: `python -m site_twin get-simready-rules` (needs git).
 - To see it all run before you have data of your own: `python -m site_twin demo --from SAMPLE_ARCHIVE` fetches
   the office sample and builds it (the sample is not released yet).

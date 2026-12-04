@@ -42,12 +42,12 @@ my_site/
 ## 3. 安裝
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install .
+python3 -m venv .venv && .venv/bin/pip install site-twin
 .venv/bin/python -m site_twin get-people-model     # 遮人用的模型，抓一次
 ```
 
-- 要轉 ROS 2 錄影檔：`pip install '.[rosbag]'`。要用 MCP 工具判斷：`pip install '.[mcp]'`。
-- 要檢查 SimReady 規則（資產合規性）：`pip install '.[validate]'`，再抓一次 NVIDIA 的規則：`python -m site_twin get-simready-rules`（要有 git）。
+- 要轉 ROS 2 錄影檔：`pip install 'site-twin[rosbag]'`。要用 MCP 工具判斷：`pip install 'site-twin[mcp]'`。
+- 要檢查 SimReady 規則（資產合規性）：`pip install 'site-twin[validate]'`，再抓一次 NVIDIA 的規則：`python -m site_twin get-simready-rules`（要有 git）。
 - 還沒有自己的資料、想先看整套跑一次：`python -m site_twin demo --from 範例壓縮檔` 會解開辦公室範例並建出來（範例還沒公開）。
 - Python 3.12 以上。只建場景不需要 GPU，也不需要 Isaac Sim。
 
