@@ -81,6 +81,7 @@ Figures (tested on the patrol of the morning after the scene's runs):
 | | Boundary deviation, mean | 95th percentile | Discrepancy | Normalized |
 |---|---|---|---|---|
 | Whole office, scene against real | 4.66 cm | 14.1 cm | 1.40% | 3.5 |
+| The same, each chair on its feet (2026-12-04, [EVIDENCE.md](EVIDENCE.md) section 9) | 4.70 cm | 14.1 cm | 1.68% | 4.2 |
 | Whole office, baseline | 1.31 cm | 5.0 cm | 0.40% | 1 |
 | Room B, scene against real | 4.6 cm | 14 cm | 2.58% | 13.7 |
 | Room B, baseline | 1.4 cm | 5 cm | 0.19% | 1 |

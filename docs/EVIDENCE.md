@@ -207,7 +207,9 @@ On their feet, 18 chairs start inside something: the legs of the table they are 
 table's legs at every cell under its top, chairs' feet among them), stray cells by a wall, or a table's top over
 their back. The scene leaves out the 86 leg cells that were chairs' feet and puts 7 chairs the shortest way clear
 (2 to 30 cm). The rest test moves nothing, the route reaches all 21 stops and touches nothing, and the boundary
-deviation is 4.70 cm and 14.1 cm (4.66 cm and 14.1 cm before).
+deviation is 4.70 cm and 14.1 cm (4.66 cm and 14.1 cm before). The cells that differ from the real run rise from
+1.40% to 1.68%: the leg cells left out were chairs' feet, which the lidar sees, and a chair's base is made by its
+class below the lidar's height. A base the lidar would see as it sees a real one is not made yet.
 
 ## What none of this shows
 
