@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (2026-12-04)
+
+- **The office sample is out.** `python -m site_twin demo` fetches it (237 MB, CC BY 4.0) and builds it. On its own
+  exam it reaches the navigation grade: the lidar gap within the marks (4.70 cm, 14.1 cm) and the route reaching
+  all 21 stops without touching anything. Its photos are taken by day where a run by day saw the thing; every
+  person, screen, phone and book in them is filled solid and the view out of each window blurred
+  (`tools/sample_windows.py`).
+- **A chair stands on its feet.** It was put where its seat was seen, 11 cm off its feet in the median and up to
+  30; one chair's base stood 18 cm out into an aisle and the sample's route pushed it. It is now put at the middle
+  of the feet the lidar found. Geometric Accuracy measures a chair where it was put, not by those feet, and a chair
+  that then starts inside a table's legs, a wall or another chair is put the shortest way clear in the scene
+  ([docs/EVIDENCE.md](docs/EVIDENCE.md) section 9).
+- **Photos by day.** The runs given with `--tops` are looked at for photos to judge from as well.
+
+Known: a chair's base is made below the lidar's height, so the lidar meets a chair's feet on the spot and only its
+column in the scene.
+
 ## 0.2.0 (2026-12-04)
 
 The first public release.

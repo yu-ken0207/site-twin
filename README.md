@@ -32,8 +32,7 @@ You can use the measure on a scene you built by other means. You do not have to 
 https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
 
 Ninety seconds: the sample built by one command, the report it writes, and the route driven in Isaac Sim by a body of
-the robot's size, with what the real robot saw at each stop in the corner. The route touches one chair, and the check
-says so ([what is not shown yet](#what-is-not-shown-yet)).
+the robot's size, with what the real robot saw at each stop in the corner. It reaches every stop and touches nothing.
 
 ![From a robot's capture to a scene checked against the place](docs/media/pipeline_en.jpg)
 
@@ -92,8 +91,8 @@ One command runs every step in order and goes as far as what you have allows:
 | also a run made days later | how far the scene has drifted from the place |
 | also Isaac Sim | the rest test and a route driven |
 
-The office (43 pieces of furniture) builds from raw data in under two minutes. Start with
-[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+The office (43 pieces of furniture) builds from raw data in under two minutes; `python -m site_twin demo` fetches it
+(the sample data, 237 MB) and builds it. Start with [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## What goes in
 
@@ -129,10 +128,9 @@ Details and sources: [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
   person's with `judge-test`; how well the smaller ones do is in [docs/JUDGMENTS.md](docs/JUDGMENTS.md).
 - The rest test and the driven route need Isaac Sim. Everything else runs without a simulator.
 - A phone does not see what is low or under a table top; its scenes are not for validating navigation.
-- On the sample's own exam (built from one evening's runs, tested on the patrol of the next morning) the lidar gap
-  is within the marks, 4.66 cm and 14.1 cm, but the route touches one chair: the scene puts its base 18 cm further
-  into the aisle than the robot's lidar found it, and Scene Fidelity fails. A chair is placed where its seat was
-  seen; standing it on what the lidar found beneath it is not done yet.
+- A chair's base is made by its class below the lidar's height: the lidar meets a chair's feet on the spot and only
+  its column in the scene. On the sample's exam the scene differs from the place in 1.7% of cells, two real runs
+  of the route in 0.4%.
 
 ## Documents
 
@@ -150,4 +148,4 @@ Details and sources: [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
 
 ## Licence
 
-Code: Apache-2.0 ([LICENSE](LICENSE)). The office sample data, when released: CC BY 4.0, kept and marked apart.
+Code: Apache-2.0 ([LICENSE](LICENSE)). The office sample data (`demo` fetches it from the release): CC BY 4.0, kept and marked apart.

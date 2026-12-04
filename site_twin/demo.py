@@ -2,7 +2,8 @@
 
   python -m site_twin demo [--from ARCHIVE_OR_URL] [--into DIR] [--isaac ...]
 
-The sample is an archive (tools/sample_pack.py makes it): a source folder, the judgments a person approved for it,
+The sample is an archive (tools/sample_pack.py makes it), the office's put out with a release (CC BY 4.0, 237 MB):
+a source folder, the judgments a person approved for it,
 its looks, and how it is built (sample.json: which runs to build from, which to look for table tops in, which
 are the exam). The judgments come with it, so no model is needed; with a model set, move judgments.json away
 from the built site to have the model judge instead.
@@ -19,14 +20,13 @@ from pathlib import Path
 
 from . import build
 
-SAMPLE = os.environ.get("SITE_TWIN_SAMPLE")  # where the sample is, until it has an address of its own
+SAMPLE = os.environ.get("SITE_TWIN_SAMPLE", "https://github.com/yu-ken0207/site-twin/releases/download/v0.3.0/office_sample.tar.gz")
 
 
 def demo(given: str | None, into: Path, isaac: str | None, said=print) -> dict:
     where = given or SAMPLE
     if not where:
-        sys.exit("where the sample is, is not said: --from ARCHIVE_OR_URL, or SITE_TWIN_SAMPLE "
-                 "(the office sample is not released yet)")
+        sys.exit("where the sample is, is not said: --from ARCHIVE_OR_URL, or SITE_TWIN_SAMPLE")
     into.mkdir(parents=True, exist_ok=True)
     held = into / "sample"
     if not (held / "sample.json").exists():

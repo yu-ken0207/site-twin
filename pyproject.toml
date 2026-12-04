@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "site-twin"
-version = "0.2.0"
+version = "0.3.0"
 description = "When is a simulation scene of a real place good enough to test a robot in: a spec, a measure, and a builder that meets them."
 readme = "README.md"
 keywords = ["digital twin", "robotics", "simulation", "OpenUSD", "SimReady", "lidar", "sim-to-real"]

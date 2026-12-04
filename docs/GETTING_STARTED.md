@@ -56,8 +56,8 @@ python3 -m venv .venv && .venv/bin/pip install site-twin
 
 - Extras: `'site-twin[rosbag]'` to read ROS 2 recordings, `'site-twin[mcp]'` for the judging tools, `'site-twin[validate]'` to check the
   SimReady rules (Asset Conformance); for Asset Conformance also fetch NVIDIA's rules once: `python -m site_twin get-simready-rules` (needs git).
-- To see it all run before you have data of your own: `python -m site_twin demo --from SAMPLE_ARCHIVE` fetches
-  the office sample and builds it (the sample is not released yet).
+- To see it all run before you have data of your own: `python -m site_twin demo` fetches the office sample (237 MB,
+  CC BY 4.0) and builds it; `--isaac` as for `build` adds the rest test and the route, `--from` takes another archive.
 - Python 3.12 or later. Building needs no GPU and no Isaac Sim.
 
 ## 4. One command to the end: build

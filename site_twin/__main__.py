@@ -332,7 +332,7 @@ def main() -> None:
     b.add_argument("--from", dest="again_from", help="do this step and all after it again")
     b.add_argument("--name")
     dm = sub.add_parser("demo")  # the sample site fetched and built (demo.py)
-    dm.add_argument("--from", dest="sample", help="the sample's archive, a file or an address (or SITE_TWIN_SAMPLE)")
+    dm.add_argument("--from", dest="sample", help="the sample's archive, a file or an address (or SITE_TWIN_SAMPLE; by default the office's, from the release)")
     dm.add_argument("--into", type=Path, default=Path("site_twin_demo"))
     dm.add_argument("--isaac", help="/path/to/isaac-sim/python.sh, or docker:NAME (or SITE_TWIN_ISAAC)")
     p = sub.add_parser("nav")

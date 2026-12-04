@@ -48,7 +48,7 @@ python3 -m venv .venv && .venv/bin/pip install site-twin
 
 - 要轉 ROS 2 錄影檔：`pip install 'site-twin[rosbag]'`。要用 MCP 工具判斷：`pip install 'site-twin[mcp]'`。
 - 要檢查 SimReady 規則（資產合規性）：`pip install 'site-twin[validate]'`，再抓一次 NVIDIA 的規則：`python -m site_twin get-simready-rules`（要有 git）。
-- 還沒有自己的資料、想先看整套跑一次：`python -m site_twin demo --from 範例壓縮檔` 會解開辦公室範例並建出來（範例還沒公開）。
+- 還沒有自己的資料、想先看整套跑一次：`python -m site_twin demo` 會下載辦公室範例（237 MB，CC BY 4.0）並建出來；跟 `build` 一樣加 `--isaac` 會多跑靜置測試和路線，`--from` 可以換別的壓縮檔。
 - Python 3.12 以上。只建場景不需要 GPU，也不需要 Isaac Sim。
 
 ## 4. 一個指令建到底：build
