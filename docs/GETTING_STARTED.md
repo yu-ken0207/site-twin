@@ -82,8 +82,9 @@ python -m site_twin build my_site out/my_site --exam RUN_X,RUN_Y
   from, before anything in the place is moved: then what differs is the scene's own error. Tested days later, the
   chairs people moved since are counted against the scene, and a yardstick of two runs days apart hides it again.
   The report gives the absolute gaps and the days between the runs beside the ratio; read them together.
-- Without `--runs`, everything but the exam is built from. `--tops` adds runs looked at for table tops only (a
-  capture by day with the chairs pulled out sees more of a top).
+- Without `--runs`, everything but the exam is built from. `--tops` adds runs looked at for table tops and for
+  photos to judge from, not built from (a capture by day with the chairs pulled out sees more of a top, and its photos
+  are the clearest).
 - The model is set by environment: `SITE_TWIN_MODEL_URL` (the address up to `/v1`), `SITE_TWIN_MODEL` (its name),
   `SITE_TWIN_MODEL_KEY` where a key is wanted. Hosted services and Ollama, llama.cpp or vLLM on your own machine
   all speak this interface.

@@ -85,10 +85,10 @@ def test_the_other_run_of_the_exam_may_be_one_the_site_is_built_from_and_the_tes
     (tmp_path / people.MODEL_NAME).write_bytes(b"")
     (tmp_path / "site").mkdir()
     (tmp_path / "site" / "judgments.json").write_text(json.dumps({"candidates": {}}))
-    todo, _ = build.steps(src, tmp_path / "site", ["a", "b"], ["x", "b", "y"], False, None, "room")
+    todo, _ = build.steps(src, tmp_path / "site", ["a", "b"], ["x", "b", "y"], False, None, "room", ["d"])
     words = dict(todo)
     assert words["lidar"][-2:] == ["x", "b"] and words["measure"][-1].split(",") == [str(src / "runs" / r) for r in ("x", "y")]
-    assert words["views"][-1] == "x,y"
+    assert words["views"][-1] == "x,y,d"  # photos to judge from: by day too, where the tops are looked for
     try:
         build.build(src, tmp_path / "site", ["a", "b"], ["b", "x"], said=lambda line: None)
     except SystemExit as e:

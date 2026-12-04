@@ -56,8 +56,9 @@ def steps(src: Path, site: Path, runs: list[str], exam: list[str], model: bool, 
     if not people.MODEL_DIR.joinpath(people.MODEL_NAME).exists():
         out.insert(0, ("people-model", ["get-people-model"]))
     measured = ["cloud", src, ",".join(deep), site, *(["--tops", ",".join(tops)] if tops else [])]
+    seen = [*held, *(t for t in tops if t not in held)]  # photos to judge from: the tops' runs too, by day the clearest
     out += [("candidates", ["candidates", site]), ("tops", measured),
-            ("views", ["views", src, site, *(["--more", ",".join(held)] if held else [])])]
+            ("views", ["views", src, site, *(["--more", ",".join(seen)] if seen else [])])]
     if not have and not model:
         return [*out, *whole], [*wanting, *([] if isaac else [no_isaac]), f"the full grade: what each thing is, in {judged} (docs/JUDGMENTS.md), by a person or by a model "
                                "that reads pictures (SITE_TWIN_MODEL_URL and SITE_TWIN_MODEL)"]

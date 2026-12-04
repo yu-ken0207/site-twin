@@ -327,7 +327,7 @@ def main() -> None:
     b.add_argument("--runs", default="", help="the runs to build from (default: all but the exam)")
     b.add_argument("--exam", default="", help="TESTED,OTHER[,MORE...]: runs to judge the site by; TESTED is none it is built from, OTHER (of the same route) may be")
     b.add_argument("--later", help="a run of the exam's route made days after: how far the place has drifted from the scene since")
-    b.add_argument("--tops", default="", help="more runs with depth, looked at for table tops only (a capture by day, the chairs pulled out)")
+    b.add_argument("--tops", default="", help="more runs with depth, looked at for table tops and for photos to judge from, not built from (a capture by day, the chairs pulled out)")
     b.add_argument("--isaac", help="/path/to/isaac-sim/python.sh, or docker:NAME (or SITE_TWIN_ISAAC)")
     b.add_argument("--from", dest="again_from", help="do this step and all after it again")
     b.add_argument("--name")
