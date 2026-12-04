@@ -166,7 +166,8 @@ maker's on the spot, Nav2 in the scene) the excess holds that difference too.
 **Geometric Accuracy**
 - Each piece's collider is within 5 cm of a real measurement, in place and in size. Chairs: 11 cm in place, 18 cm
   in size. (A lidar meets only a chair's feet; the same chairs, untouched, measured on two nights differ by that
-  much at the 90th percentile.)
+  much at the 90th percentile.) A chair is measured where it was put, its base being made there by its class: not
+  by the feet it was found standing on, which pass whatever is made of them.
 - The measurement is from runs the scene was not built from. Where several runs measured a piece, the first is
   taken; if it is over the limit and another is within, that one is taken, and all are kept in the manifest.
 - A piece standing against the structure cannot be told from it by lidar: only that something is there is

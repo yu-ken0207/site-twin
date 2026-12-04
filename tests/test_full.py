@@ -226,6 +226,23 @@ def test_a_piece_is_measured_against_where_another_run_finds_it():
     assert measure.judged([off], (0.05, 0.05)) == off
 
 
+def test_a_chair_stands_on_its_feet_as_the_lidar_found_them_and_is_measured_where_it_was_put():
+    """The office's chair_s70_87: its seat seen at the north edge of its feet, its base put there 18 cm out into the
+    aisle, and measured by its feet alone it passed while a route touched it (2026-12-04)."""
+    from site_twin import inventory, measure
+    feet = [(1.3 + 0.3 * np.cos(a), 1.82 + 0.3 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 6, endpoint=False)]  # six casters
+    assert np.allclose(inventory.on_its_feet(feet, (1.3, 2.0)), (1.3, 1.82), atol=1e-3)
+    assert inventory.on_its_feet(feet[:2], (1.3, 2.0)) == (1.3, 2.0)  # hardly any found: where its seat was seen
+    chair = {"name": "chair_a", "kind": "chair", "x": 1.3, "y": 2.0, "yaw": 0.0, "length": 0.48, "width": 0.48,
+             "stands_on_legs": True, "cells": feet}
+    assert (measure.lidar_sees(chair)["x"], measure.lidar_sees(chair)["y"]) == (1.3, 2.0)  # where it was put, not its feet
+    grid = np.array([(x, y) for x in np.arange(0.525, 2.1, 0.05) for y in np.arange(1.025, 2.8, 0.05)])
+    found = grid[np.hypot(grid[:, 0] - 1.3, grid[:, 1] - 1.82) <= 0.3]
+    assert abs(measure.piece(chair, found, grid)["place_m"] - 0.18) < 0.03
+    table = {**chair, "kind": "table"}  # a table's legs are made where they were found: measured there
+    assert abs(measure.lidar_sees(table)["y"] - 1.82) < 1e-3
+
+
 def test_a_cell_counts_for_the_piece_nearest_it_and_not_for_a_wall(tmp_path):
     from site_twin import measure, navmap
     from PIL import Image
@@ -392,6 +409,7 @@ def test_a_seat_is_a_chair_in_parts_facing_its_table_with_what_the_lidar_found_b
         "the lidar found too few legs to hold its top up"
     chair = next(p for p in json.loads((tmp_path / "pieces.json").read_text())["pieces"] if p["kind"] == "chair")
     assert chair["name"] == "chair_s13_20" and len(chair["cells"]) == 2 and chair["height"] == 0.97
+    assert (chair["x"], chair["y"]) == (1.3, 2.0) == tuple(chair["seat_seen_at"])  # two casters: too few to stand it on
     assert abs(abs(chair["yaw"]) - np.pi) < 0.05  # its back to the west, away from the table
     stage = Usd.Stage.Open(str(tmp_path / chair["asset"]))
     boxes = sorted((np.array(UsdGeom.Mesh(x).GetExtentAttr().Get()) for x in stage.Traverse() if x.IsA(UsdGeom.Mesh)),

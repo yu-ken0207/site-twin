@@ -187,6 +187,28 @@ judging nothing word for word, and alone add no piece to the 26 of 43 the progra
 From raw data to every check done, the office takes 1 min 41 s on one machine (1 min 27 s from the packed sample),
 of which Isaac Sim's two tests take about 30 s. Without Isaac Sim: 39 s.
 
+## 9. Where a chair is put
+
+A chair's seat is found in the depth cloud, seen from below and in front; its feet by the lidar, 10 cm above the
+floor. Over the office's 24 chairs the two lie 11 cm apart in the median and up to 30 cm. A chair used to be put at
+its seat: one chair's base then stood 18 cm out into an aisle where the lidar had found nothing, and the route of the
+sample's exam pushed it 13.6 cm (Scene Fidelity failed). Put at the middle of the feet the lidar found
+(`inventory.on_its_feet`), against where the exam's runs find each chair:
+
+| A chair put | Median | 90th percentile | Most | Over 11 cm |
+|---|---|---|---|---|
+| at its seat | 3.5 cm | 11.6 cm | 15.1 cm | 3 chairs |
+| on its feet | 2.8 cm | 5.8 cm | 10.1 cm | none |
+
+Measured by its feet alone, as Geometric Accuracy did until then, the chair that was pushed passed: the feet were
+right, the chair made of them was not. A chair is now measured where it was put.
+
+On their feet, 18 chairs start inside something: the legs of the table they are pushed under (the build drew a
+table's legs at every cell under its top, chairs' feet among them), stray cells by a wall, or a table's top over
+their back. The scene leaves out the 86 leg cells that were chairs' feet and puts 7 chairs the shortest way clear
+(2 to 30 cm). The rest test moves nothing, the route reaches all 21 stops and touches nothing, and the boundary
+deviation is 4.70 cm and 14.1 cm (4.66 cm and 14.1 cm before).
+
 ## What none of this shows
 
 - That a scene meeting Scene Fidelity gives the same navigation results as the place.

@@ -62,11 +62,14 @@ def of_structure(held: np.ndarray, xy: np.ndarray) -> np.ndarray:
 
 def lidar_sees(p: dict) -> dict:
     """What of a piece the lidar finds: its own box, or for a table, which stands on legs, the box round those; so
-    too for a door's leaf, thinner than a cell: the box round the cells it was found in."""
+    too for a door's leaf, thinner than a cell: the box round the cells it was found in. A chair's base is made by
+    its class where the chair was put: there, as large as its feet were found. Measured by its feet as found, a
+    chair whose base was put 18 cm out from them passed, and a route touched it (the office, 2026-12-04)."""
     if not (p.get("stands_on_legs") or p.get("door")):
         return p
     box = candidates.boxed(np.array(p["cells"], float))
-    return {**box, "length": box["length"] + CELL, "width": box["width"] + CELL}
+    box = {**box, "length": box["length"] + CELL, "width": box["width"] + CELL}
+    return {**box, "x": p["x"], "y": p["y"]} if p.get("kind") == "chair" else box
 
 
 def piece(p: dict, standing: np.ndarray, seen: np.ndarray) -> dict:

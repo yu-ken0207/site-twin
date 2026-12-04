@@ -49,6 +49,18 @@ LEGS_OUT_M = 0.3  # of a lump judged to hold a table, what stands this near its 
 WALL_LEGS_M = 0.5  # legs given a top along a wall stand this far apart at least
 
 
+def on_its_feet(cells: list, seat: tuple[float, float]) -> tuple[float, float]:
+    """Where a chair stands: the middle of the box round what the lidar found of its feet, or where its seat was seen
+    when hardly any was found. The seat, seen by the depth camera from below and in front, lies off its feet by 11 cm
+    in the median and up to 30 (the office's 24 chairs, 2026-12-04); a chair put there stood its base 18 cm out into
+    an aisle the robot drives along, where the lidar had found nothing. Put on its feet, it is where the exam's runs
+    find it to 3 cm in the median and 6 at the 90th percentile (12 at the seat)."""
+    if len(cells) < FEW_CELLS:
+        return seat
+    box = candidates.boxed(np.array(cells, float))
+    return round(box["x"], 3), round(box["y"], 3)
+
+
 def _rects(cells: set[tuple[int, int]]) -> list[tuple[int, int, int, int]]:
     """Cells (i, j) as rectangles (i0, j0, i1, j1, the last ones not included): each row's runs, runs alike in
     rows one above the other put together."""
@@ -352,11 +364,7 @@ class Inventory:
                 continue
             near = np.array([xy for xy in whole if math.hypot(xy[0] - sd["x"], xy[1] - sd["y"]) < FACES_M], float).reshape(-1, 2)
             yaw = math.atan2(sd["y"] - near[:, 1].mean(), sd["x"] - near[:, 0].mean()) if len(near) else sd["yaw"]
-            cs, sn = math.cos(yaw), math.sin(yaw)
-            across = [(sd["x"] + BACK_AT_M * cs - w * sn, sd["y"] + BACK_AT_M * sn + w * cs) for w in (-0.2, 0.0, 0.2)]
-            clear = not any((i + di, k + dk) in on_top for i, k in map(self.cell, across) for di in (-1, 0, 1) for dk in (-1, 0, 1))
-            self.chairs.append({"seat": sd, "kind": j["what"][0], "yaw": yaw, "back": clear, "cells": [], "look": j.get("look"),
-                           "in": "the table"})
+            self.chairs.append({"seat": sd, "kind": j["what"][0], "yaw": yaw, "cells": [], "look": j.get("look")})
         for a, b in ((a, b) for n, a in enumerate(self.chairs) for b in self.chairs[n + 1:]):  # two side by side face one way: how
             apart = math.hypot(a["seat"]["x"] - b["seat"]["x"], a["seat"]["y"] - b["seat"]["y"])  # a seat is turned is
             if apart < self.sizes["chair"]["seat_m"] * math.sqrt(2):  # known to 20 degrees or so, and turned apart, two seats
@@ -381,11 +389,17 @@ class Inventory:
             ch["cells"] += [[round(float(x), 3), round(float(y), 3)] for x, y in self.occ.middles[inside] if self.cell((x, y)) not in have]
         self.footed = {self.cell(xy) for ch in self.chairs for xy in ch["cells"]}
         stood = {self.cell(xy) for xy in self.occ.middles} - self.footed
-        for ch in self.chairs:  # nor does its back stand in a wall: a chair a step from one, turned away from its table
-            sd, cs, sn = ch["seat"], math.cos(ch["yaw"]), math.sin(ch["yaw"])
-            across = [(sd["x"] + BACK_AT_M * cs - w * sn, sd["y"] + BACK_AT_M * sn + w * cs) for w in (-0.2, 0.0, 0.2)]
-            if ch["back"] and any(self.cell(xy) in stood for xy in across):
+        for ch in self.chairs:  # a chair stands where the lidar found its feet (what then stands in it is put clear in the scene)
+            ch["at"] = on_its_feet(ch["cells"], (ch["seat"]["x"], ch["seat"]["y"]))
+        for ch in self.chairs:  # its back stands neither in its table's top nor in a wall (a chair a step from one, turned away)
+            cs, sn = math.cos(ch["yaw"]), math.sin(ch["yaw"])
+            across = [(ch["at"][0] + BACK_AT_M * cs - w * sn, ch["at"][1] + BACK_AT_M * sn + w * cs) for w in (-0.2, 0.0, 0.2)]
+            if any((i + di, k + dk) in on_top for i, k in map(self.cell, across) for di in (-1, 0, 1) for dk in (-1, 0, 1)):
+                ch["back"], ch["in"] = False, "the table"
+            elif any(self.cell(xy) in stood for xy in across):
                 ch["back"], ch["in"] = False, "the structure"
+            else:
+                ch["back"] = True
         for ch in self.chairs:
             sd = ch["seat"]
             parts, high = piece.chair_parts(sd["height_m"], ch["back"], self.sizes["chair"])
@@ -397,7 +411,8 @@ class Inventory:
             if look is not None and (look.parent / f"{look.name}_bodies.json").exists() and not (self.site / "pieces" / MOVING / look.name).exists():
                 # the look also comes cut into bodies with joints: the chair that moves in itself, once for all that look so
                 articulated.write(self.site / "pieces" / MOVING, look.name, ch["kind"], look, source=f"look {look.name} of site {self.site.name}")
-            self.out.append({"name": name, "kind": ch["kind"], "candidate": sd["id"], "x": sd["x"], "y": sd["y"],
+            self.out.append({"name": name, "kind": ch["kind"], "candidate": sd["id"], "x": ch["at"][0], "y": ch["at"][1],
+                        "seat_seen_at": [sd["x"], sd["y"]],
                         "yaw": round(ch["yaw"], 4), "length": side, "width": side, "height": high, "mass_kg": self.sizes["chair"]["kg"],
                         "mass_from": "estimate by class", "look": f"from a photo: {ch['look']}" if ch["look"] else "boxes by class",
                         "collides_as": "base, seat and back by class" if ch["back"]

@@ -477,14 +477,18 @@ def main() -> None:
         asked = json.loads(a.moves.read_text(encoding="utf-8")) if a.moves else {}
         made = scene.assemble(a.site, a.name, asked.get("moves", []), asked.get("moving"))
         flat = a.site / "scenes" / a.name / "scene_flat.usdc"
-        if made["moving_in_themselves"]:  # at their true size some start inside the table or the chair beside them
-            listed = json.loads((a.site / "pieces.json").read_text(encoding="utf-8"))["pieces"]
-            way, feet = overlap.clear(flat, made["moving_in_themselves"], {p["name"] for p in listed if p["kind"] in ("table", "desk")})
-            stuck = [k for k, v in way.items() if v is None]  # no clear place at its true size: it stays one body, as measured
+        listed = json.loads((a.site / "pieces.json").read_text(encoding="utf-8"))["pieces"] if (a.site / "pieces.json").exists() else []
+        # a chair is made by its class where its feet were found, and at its true size one moving in itself: some start
+        # inside the table they were pushed under, a wall or the chair beside them
+        standing, moving = overlap.find(flat), made["moving_in_themselves"]
+        clearing = [*moving, *(p["name"] for p in listed if p["kind"] == "chair" and p["name"] in standing and p["name"] not in moving)]
+        if clearing:
+            way, feet = overlap.clear(flat, clearing, {p["name"] for p in listed if p["kind"] in ("table", "desk")})
+            stuck = [k for k, v in way.items() if v is None]  # no clear place: one moving in itself stays one body, as measured
             if way or feet:
-                made = scene.assemble(a.site, a.name, asked.get("moves", []), {"pieces": [k for k in made["moving_in_themselves"] if k not in stuck]},
+                made = scene.assemble(a.site, a.name, asked.get("moves", []), {"pieces": [k for k in moving if k not in stuck]},
                                       {k: v for k, v in way.items() if v}, feet)
-            made["one_body_for_want_of_a_clear_place"] = stuck
+            made["one_body_for_want_of_a_clear_place"] = [k for k in stuck if k in moving]
         made["standing_in_something"] = overlap.find(flat)
         print(json.dumps(made, ensure_ascii=False))
         return
