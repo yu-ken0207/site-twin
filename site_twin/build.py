@@ -4,7 +4,9 @@ typed (it is printed, and can be typed again), as far as what is at hand allows.
   no depth in the source, or no judgments and no model to make them     the navigation grade, and it says what is wanting
   judgments (a person's, or a model's: SITE_TWIN_MODEL_URL, SITE_TWIN_MODEL)  the pieces, the scene, the checks
   runs kept apart as the exam (--exam TESTED,OTHER[,MORE...])           the boundary deviation (the first two: the same route, the state the site
-                                                                        was built in), the pieces measured (all), the route's stops (the first)
+                                                                        was built in; TESTED is no run the site is built from, OTHER may be:
+                                                                        it only says how far two real runs are apart), the pieces measured
+                                                                        (by those the site is not built from), the route's stops (the first)
   a run of the same route made days later (--later RUN)                 the scene's drift from the place since
   Isaac Sim (--isaac, SITE_TWIN_ISAAC)                                  the rest test and the route driven (at the navigation grade
                                                                         the route alone, in the structure whole)
@@ -37,11 +39,13 @@ def steps(src: Path, site: Path, runs: list[str], exam: list[str], model: bool, 
     deep = [r for r in runs if source.run(r).has_depth()]
     judged = site / "judgments.json"
     have = judged.exists() and not json.loads(judged.read_text(encoding="utf-8")).get("unfinished")
+    held = [r for r in exam if r not in runs]  # what the site is not built from: what may measure it
     out, wanting = [("nav", ["nav", src, ",".join(runs), site, "--name", name])], []
     if len(exam) >= 2:
         out.append(("lidar", ["lidar", site, site, src, *exam[:2]]))
     else:
-        wanting.append("the lidar gap, the pieces measured: two runs the site is not built from (--exam TESTED,OTHER[,MORE...])")
+        wanting.append("the lidar gap, the pieces measured: a run the site is not built from and another of its route "
+                       "(--exam TESTED,OTHER[,MORE...])")
     drifted = [("drift", ["drift", site, src, later, exam[0]])] if later and exam else []
     no_isaac = "the rest test and the route driven: Isaac Sim (--isaac, or SITE_TWIN_ISAAC)"
     # the navigation grade's scene is the structure whole: the route is driven in that
@@ -53,7 +57,7 @@ def steps(src: Path, site: Path, runs: list[str], exam: list[str], model: bool, 
         out.insert(0, ("people-model", ["get-people-model"]))
     measured = ["cloud", src, ",".join(deep), site, *(["--tops", ",".join(tops)] if tops else [])]
     out += [("candidates", ["candidates", site]), ("tops", measured),
-            ("views", ["views", src, site, *(["--more", ",".join(exam)] if exam else [])])]
+            ("views", ["views", src, site, *(["--more", ",".join(held)] if held else [])])]
     if not have and not model:
         return [*out, *whole], [*wanting, *([] if isaac else [no_isaac]), f"the full grade: what each thing is, in {judged} (docs/JUDGMENTS.md), by a person or by a model "
                                "that reads pictures (SITE_TWIN_MODEL_URL and SITE_TWIN_MODEL)"]
@@ -62,8 +66,8 @@ def steps(src: Path, site: Path, runs: list[str], exam: list[str], model: bool, 
     out += [("cloud", measured), ("pieces", ["pieces", site]), ("assemble", ["assemble", site, "as_found"])]
     if len(exam) >= 2:  # the full grade is judged by the scene put together, not by the structure it was cut from
         out.append(("lidar-scene", ["lidar", site, site, src, *exam[:2], "--scene", "as_found"]))
-    if exam:
-        out.append(("measure", ["measure", site, ",".join(str(Path(src) / "runs" / r) for r in exam)]))
+    if held:
+        out.append(("measure", ["measure", site, ",".join(str(Path(src) / "runs" / r) for r in held)]))
     if isaac:
         out.append(("rest", ["rest", site, "as_found", "--isaac", isaac]))
         if exam:
@@ -80,8 +84,8 @@ def build(src: Path, site: Path, runs: list[str], exam: list[str] = (), isaac: s
     source = Source(src)
     every = sorted(p.name for p in (source.dir / "runs").iterdir() if p.is_dir())
     runs = runs or [r for r in every if r not in exam and r not in tops and r != later]
-    if set(runs) & set(exam):
-        sys.exit(f"a run the site is built from is no exam of it: {sorted(set(runs) & set(exam))}")
+    if exam and exam[0] in runs:  # the other run only says how far two real runs are apart: it may be one of them
+        sys.exit(f"the run the site is tested on is one it is built from: {exam[0]}")
     isaac = isaac or os.environ.get("SITE_TWIN_ISAAC")
     model = bool(os.environ.get("SITE_TWIN_MODEL_URL") and os.environ.get("SITE_TWIN_MODEL"))
     site.mkdir(parents=True, exist_ok=True)

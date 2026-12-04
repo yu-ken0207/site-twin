@@ -75,3 +75,24 @@ def test_a_step_done_is_not_done_again_until_what_it_is_done_by_changes(tmp_path
     build.build(src, tmp_path / "site", ["a"], said=quiet)  # other runs: built again
     build.build(src, tmp_path / "site", ["a"], again_from="nav", said=quiet)
     assert ran == ["nav", "report"] * 3
+
+
+def test_the_other_run_of_the_exam_may_be_one_the_site_is_built_from_and_the_tested_one_may_not(tmp_path, monkeypatch):
+    """The office's figures: tested on the patrol of the morning after, against the patrol of the evening the site
+    was built from; the pieces are measured by what the site is not built from only."""
+    src = _source(tmp_path)
+    monkeypatch.setattr(people, "MODEL_DIR", tmp_path)
+    (tmp_path / people.MODEL_NAME).write_bytes(b"")
+    (tmp_path / "site").mkdir()
+    (tmp_path / "site" / "judgments.json").write_text(json.dumps({"candidates": {}}))
+    todo, _ = build.steps(src, tmp_path / "site", ["a", "b"], ["x", "b", "y"], False, None, "room")
+    words = dict(todo)
+    assert words["lidar"][-2:] == ["x", "b"] and words["measure"][-1].split(",") == [str(src / "runs" / r) for r in ("x", "y")]
+    assert words["views"][-1] == "x,y"
+    try:
+        build.build(src, tmp_path / "site", ["a", "b"], ["b", "x"], said=lambda line: None)
+    except SystemExit as e:
+        assert "tested on is one it is built from: b" in str(e)
+    else:
+        raise AssertionError("a site was tested on a run it was built from")
+
