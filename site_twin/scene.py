@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import yaml
 from PIL import Image
-from pxr import Gf, Usd, UsdGeom
+from pxr import Gf, Usd, UsdGeom, UsdUtils
 
 from . import navmap
 
@@ -140,7 +141,13 @@ def assemble(site: Path, name: str, moves: list[dict], moving: dict | str | None
     for path in left_out or []:
         stage.OverridePrim(path).SetActive(False)
     stage.GetRootLayer().Save()
-    stage.Flatten().Export(str(out / "scene_flat.usdc"))  # the same scene in one file, for what takes a single file
+    flat = stage.Flatten()  # the same scene in one file, for what takes a single file
+    # flattening writes this machine's paths into it, of the file it came from and of every texture: the textures are
+    # pointed to from where the file lies instead, so the site can be moved or given away with them still found
+    flat.documentation = f"the scene {name} of the site {site.name}, in one file"
+    lies = os.path.realpath(out)
+    UsdUtils.ModifyAssetPaths(flat, lambda a: os.path.relpath(a, lies) if os.path.isabs(a) else a)
+    flat.Export(str(out / "scene_flat.usdc"))
 
     # the Nav2 map: the site's, free where the pieces stood, occupied where they stand now
     pgm = np.array(Image.open(site / "nav" / "map.pgm"))

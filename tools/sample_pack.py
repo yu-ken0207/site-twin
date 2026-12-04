@@ -10,9 +10,12 @@ its manifest and list of pieces), for whoever wants the real runs and a scene of
 Only pack a source whose photos a person has looked over (its review.html): what is packed is what goes out.
 """
 import argparse
+import io
 import json
 import tarfile
 from pathlib import Path
+
+import yaml
 
 ap = argparse.ArgumentParser()
 ap.add_argument("source", type=Path)
@@ -32,10 +35,23 @@ note = (f"Sample data of site-twin: the site \"{a.name}\".\n\nLicence: Creative 
         + ("built/: the scene as built from this data (scene_flat.usdc: structure and pieces with their colliders, in metres, Z up, in the "
            "frame of the robot's map; textures are not packed), its Nav2 map, manifest and pieces. Measure a lidar simulation of your own "
            "against the real runs with it, or measure it: python -m site_twin measure-scene built/scene_flat.usdc source RUN OTHER_RUN\n" if a.built else ""))
+def without_where_from(run_yaml: Path) -> bytes:
+    """A run's description without where on this machine it was converted from: a path of no use to anyone else, and
+    one that says whose machine it is."""
+    run = yaml.safe_load(run_yaml.read_text(encoding="utf-8"))
+    run.pop("from", None)
+    return yaml.safe_dump(run, allow_unicode=True, sort_keys=False).encode("utf-8")
+
+
 with tarfile.open(a.out, "w:gz") as tar:
     for path, name in ((a.source, "source"), (a.site / "judgments.json", "judgments.json"), (a.site / "looks", "looks")):
         if path.exists():
-            tar.add(path, name, filter=lambda t: None if t.name.endswith(("review.html", ".bak")) or ".bak-" in t.name else t)
+            tar.add(path, name, filter=lambda t: None if t.name.endswith(("review.html", ".bak", "/run.yaml")) or ".bak-" in t.name else t)
+    for run_yaml in sorted(a.source.glob("runs/*/run.yaml")):
+        data = without_where_from(run_yaml)
+        info = tarfile.TarInfo(f"source/runs/{run_yaml.parent.name}/run.yaml")
+        info.size, info.mtime = len(data), int(run_yaml.stat().st_mtime)
+        tar.addfile(info, io.BytesIO(data))
     if a.built:
         for path, name in ((a.built / "scenes" / "as_found" / "scene_flat.usdc", "built/scene_flat.usdc"), (a.built / "scenes" / "as_found" / "nav", "built/nav"),
                            (a.built / "site.json", "built/site.json"), (a.built / "pieces.json", "built/pieces.json")):
