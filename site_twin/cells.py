@@ -58,7 +58,9 @@ def dilate(a: np.ndarray, r: int) -> np.ndarray:
     return out
 
 
-BIAS = 1 << 31  # a cell's two numbers as one that sorts as they do: each put past zero, the first in the high half
+BIAS = 1 << 30  # a cell's two numbers as one that sorts as they do: each put past zero, the first in the high half
+# (1 << 31 overflowed the high half into the sign: unpacked, a cell was off by 2**32, which a cast to int32 hid on
+# ARM and not on x86)
 
 
 def _rows(counted: dict[tuple[int, int], int]) -> np.ndarray:
