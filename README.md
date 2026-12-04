@@ -6,6 +6,9 @@
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+<p align="center"><img src="docs/media/hero.webp" width="100%" alt="The robot's camera turning on the spot in an office, beside the scene site-twin built of it, seen from the same place and heading"></p>
+<p align="center"><sub>Left: the robot's own camera, turning on the spot in an office. Right: the scene site-twin built of that office, seen from the same place and heading. Sped up 2.2 times; the view through the windows is blurred.</sub></p>
+
 **When is a simulation scene of a real place good enough to test a robot in?**
 
 site-twin is an answer in three parts:
@@ -23,10 +26,46 @@ You can use the measure on a scene you built by other means. You do not have to 
 
 > Status: draft 0.1, one real site (an office) with one real robot, and one simulated garage with another. See [what is not shown yet](#what-is-not-shown-yet).
 
+## See it run
+
+https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
+
+Ninety seconds: the sample built by one command, the report it writes, and the route driven in Isaac Sim by a body of
+the robot's size, with what the real robot saw at each stop in the corner. The route touches one chair, and the check
+says so ([what is not shown yet](#what-is-not-shown-yet)).
+
+![From a robot's capture to a scene checked against the place](docs/media/pipeline_en.jpg)
+
+## The office, built
+
+![The office scene from above: the bar, the corridor and the meeting room](docs/media/office_overview.jpg)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/office_meeting.jpg" alt="The meeting room in the scene"></td>
+<td width="50%"><img src="docs/media/office_bar.jpg" alt="The bar in the scene"></td>
+</tr>
+<tr>
+<td align="center"><sub>The meeting room</sub></td>
+<td align="center"><sub>The bar</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/office_robot_meeting.jpg" alt="Along the meeting table at 16 cm from the floor"></td>
+<td><img src="docs/media/office_robot_roomB.jpg" alt="Under the desks of room B at 16 cm from the floor"></td>
+</tr>
+<tr>
+<td align="center"><sub>16 cm from the floor, where the robot's camera is: along the meeting table</sub></td>
+<td align="center"><sub>The same height, under the desks of room B</sub></td>
+</tr>
+</table>
+
+43 pieces of furniture, each an asset of its own with a collider, a label and a mass; walls, glass walls and doors
+judged from the robot's photos. Rendered in Isaac Sim.
+
 ## Measure a scene you already have
 
 ```bash
-git clone <this repository> && cd site-twin && pip install .
+git clone https://github.com/yu-ken0207/site-twin && cd site-twin && pip install .
 python -m site_twin measure-scene your_scene.usd your_source RUN_A RUN_B --picture gap.png
 ```
 
@@ -89,6 +128,10 @@ Details and sources: [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
   person's with `judge-test`; how well the smaller ones do is in [docs/JUDGMENTS.md](docs/JUDGMENTS.md).
 - The rest test and the driven route need Isaac Sim. Everything else runs without a simulator.
 - A phone does not see what is low or under a table top; its scenes are not for validating navigation.
+- On the sample's own exam (built from one evening's runs, tested on the patrol of the next morning) the lidar gap
+  is within the marks, 4.66 cm and 14.1 cm, but the route touches one chair: the scene puts its base 18 cm further
+  into the aisle than the robot's lidar found it, and Scene Fidelity fails. A chair is placed where its seat was
+  seen; standing it on what the lidar found beneath it is not done yet.
 
 ## Documents
 

@@ -6,6 +6,9 @@
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
+<p align="center"><img src="docs/media/hero.webp" width="100%" alt="機器人在辦公室裡原地轉一圈的鏡頭畫面，旁邊是 site-twin 建出來的場景在同一個位置、同一個方向看到的樣子"></p>
+<p align="center"><sub>左邊是機器人自己的鏡頭，在辦公室裡原地轉一圈；右邊是 site-twin 建出來的這間辦公室，從同一個位置、同一個方向看。以 2.2 倍速播放，窗外的景色已經模糊。</sub></p>
+
 **一個真實場地的模擬場景，要做到什麼程度，才夠拿來測機器人？**
 
 site-twin 用三樣東西回答：
@@ -18,10 +21,43 @@ site-twin 用三樣東西回答：
 
 > 狀態：草案 0.1，一個真的場地（一間辦公室）和一台真的機器人，加上一個模擬的停車場和另一台機器人。[還沒證明的事](#還沒證明的事)寫在下面。
 
+## 90 秒看它跑一次
+
+https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
+
+一個指令建出範例場景，接著是它寫出的報告，最後在 Isaac Sim 裡讓一個跟機器人一樣大的方塊照路線開一遍，角落是真機在每一站看到的畫面。路線擦到一張椅子，檢查也照實報了出來（見[還沒證明的事](#還沒證明的事)）。
+
+![從機器人拍到的資料，到拿回去跟現場比的場景](docs/media/pipeline_zh.jpg)
+
+## 建好的辦公室
+
+![從上方看辦公室場景：吧台、走道和會議室](docs/media/office_overview.jpg)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/office_meeting.jpg" alt="場景裡的會議室"></td>
+<td width="50%"><img src="docs/media/office_bar.jpg" alt="場景裡的吧台"></td>
+</tr>
+<tr>
+<td align="center"><sub>會議室</sub></td>
+<td align="center"><sub>吧台</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/office_robot_meeting.jpg" alt="離地 16 公分，沿著會議桌看"></td>
+<td><img src="docs/media/office_robot_roomB.jpg" alt="離地 16 公分，B 區的桌子底下"></td>
+</tr>
+<tr>
+<td align="center"><sub>離地 16 公分，也就是機器人鏡頭的高度：沿著會議桌看</sub></td>
+<td align="center"><sub>同樣的高度，B 區的桌子底下</sub></td>
+</tr>
+</table>
+
+43 件家具，每件都是獨立的資產，有碰撞體、標籤和重量；牆、玻璃牆和門是看機器人拍的照片判斷的。畫面用 Isaac Sim 渲染。
+
 ## 量一份你已經有的場景
 
 ```bash
-git clone <這個 repo> && cd site-twin && pip install .
+git clone https://github.com/yu-ken0207/site-twin && cd site-twin && pip install .
 python -m site_twin measure-scene 你的場景.usd 你的來源資料夾 趟A 趟B --picture gap.png
 ```
 
@@ -72,6 +108,7 @@ python -m site_twin build 你的來源資料夾 out/你的場地 --exam 趟X,趟
 - 完整級要看照片判斷每一塊是什麼。本機模型判得多準，可以用 `judge-test` 跟人判的比；比較小的模型成績如何，寫在 [docs/JUDGMENTS.md](docs/JUDGMENTS.md)。
 - 靜置測試和路線要 Isaac Sim。其他都不用模擬器。
 - 手機看不到離地很低和被桌面擋住的東西，它建的場景不能拿來驗證導航。
+- 用範例內附的考題跑（用一個晚上的資料建，考隔天早上的巡檢），光達落差在門檻內（4.66 cm、14.1 cm），但路線會擦到一張椅子：場景把它的底座放得比光達看到的多伸進走道 18 公分，所以場景保真度不過。現在椅子是照看到的座墊位置放的，改成站在光達看到的椅腳上，還沒做。
 
 ## 文件
 
