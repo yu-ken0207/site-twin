@@ -1,4 +1,5 @@
-"""The sample `site_twin demo` fetches, packed: a source fit to be given away (tools/sample_source.py made it), the
+"""The sample `site_twin demo` fetches, packed: a source fit to be given away (tools/sample_source.py made it,
+tools/sample_windows.py blurred the view out of its windows), the
 judgments a person approved, the site's looks, and how it is built.
 
   python tools/sample_pack.py SOURCE SITE OUT.tar.gz NAME --runs A,B --tops C,D --exam E,F[,G...] [--built BUILT_SITE]
@@ -25,7 +26,8 @@ a = ap.parse_args()
 how = {"name": a.name, **{k: [r for r in getattr(a, k).split(",") if r] for k in ("runs", "tops", "exam")},
        "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"}
 note = (f"Sample data of site-twin: the site \"{a.name}\".\n\nLicence: Creative Commons Attribution 4.0 International (CC BY 4.0).\n"
-        "Photos: only those the site's things were judged from; every person, screen, phone and book in them is filled solid.\n"
+        "Photos: only those the site's things were judged from; every person, screen, phone and book in them is filled solid, and "
+        "the view out of each window blurred (source/windows.json: where).\n"
         "Build it: python -m site_twin demo --from THIS_ARCHIVE\n"
         + ("built/: the scene as built from this data (scene_flat.usdc: structure and pieces with their colliders, in metres, Z up, in the "
            "frame of the robot's map; textures are not packed), its Nav2 map, manifest and pieces. Measure a lidar simulation of your own "
