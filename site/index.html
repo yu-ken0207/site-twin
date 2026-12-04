@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>site-twin</title>
+<meta name="description" content="When is a simulation scene of a real place good enough to test a robot in? A spec, a lidar-based measure, and a reference implementation that builds SimReady scenes from a robot's or a phone's capture.">
+<meta property="og:title" content="site-twin">
+<meta property="og:description" content="When is a simulation scene of a real place good enough to test a robot in? A spec, a lidar-based measure, and a builder, with a real office as open sample data.">
+<meta property="og:image" content="https://yu-ken0207.github.io/site-twin/media/office_overview.jpg">
+<meta property="og:url" content="https://yu-ken0207.github.io/site-twin/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --bg: #ffffff; --ink: #1d1d1f; --soft: #57575c; --faint: #8a8a90; --line: #e3e3e6; --panel: #f6f6f7;
+  --accent: #1764d6; --accent-ink: #ffffff; --button: #1d1d1f; --button-ink: #ffffff; --pass: #1a7f37;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111113; --ink: #ececee; --soft: #b0b0b6; --faint: #85858c; --line: #2c2c31; --panel: #1a1a1d;
+    --accent: #5b9dff; --accent-ink: #0b0b0c; --button: #ececee; --button-ink: #111113; --pass: #4ac26b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111113; --ink: #ececee; --soft: #b0b0b6; --faint: #85858c; --line: #2c2c31; --panel: #1a1a1d;
+  --accent: #5b9dff; --accent-ink: #0b0b0c; --button: #ececee; --button-ink: #111113; --pass: #4ac26b;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header { text-align: center; padding: 56px 0 8px; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 14px; }
+.question { font-size: clamp(1.15rem, 2.6vw, 1.5rem); line-height: 1.35; color: var(--soft); max-width: 720px; margin: 0 auto 18px; letter-spacing: -0.005em; }
+.author { margin: 0 0 22px; font-size: 1.05rem; }
+.author a { color: var(--ink); }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 8px; }
+.buttons a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; background: var(--button); color: var(--button-ink); font-weight: 600; font-size: 0.95rem; }
+.buttons a:hover { text-decoration: none; opacity: .86; }
+.buttons svg { width: 18px; height: 18px; flex: none; }
+.lang { font-size: .9rem; color: var(--faint); margin: 10px 0 0; }
+figure { margin: 0; }
+figcaption { color: var(--soft); font-size: .92rem; line-height: 1.5; margin-top: 10px; }
+.hero { margin: 36px 0 8px; }
+.hero img, .wide img, video { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--panel); }
+section { margin-top: 64px; }
+h2 { font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 16px; }
+h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+p { margin: 0 0 14px; }
+.lead { font-size: 1.12rem; }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 6px; }
+.part b { display: block; font-size: 1.02rem; margin-bottom: 6px; }
+.part p { font-size: .95rem; color: var(--soft); }
+.table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: var(--panel); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--pass); font-weight: 600; }
+.note { color: var(--faint); font-size: .88rem; margin-top: 10px; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.gallery img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--panel); }
+.gallery figcaption { margin-top: 6px; font-size: .86rem; }
+ul.limits { padding-left: 1.2em; margin: 0; }
+ul.limits li { margin-bottom: 10px; }
+pre { margin: 0; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cite { position: relative; }
+.copy { position: absolute; top: 10px; right: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 4px 10px; font: 600 .82rem system-ui, sans-serif; cursor: pointer; }
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--faint); font-size: .88rem; }
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  header { padding-top: 36px; }
+  .parts { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr; }
+  section { margin-top: 48px; }
+  .table { border: none; border-radius: 0; overflow: visible; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+  td { border: none; padding: 2px 0; white-space: normal; }
+  td:first-child { font-weight: 600; margin-bottom: 4px; }
+  td[data-label]::before { content: attr(data-label) ": "; color: var(--faint); }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>site-twin</h1>
+  <p class="question">When is a simulation scene of a real place good enough to test a robot in?</p>
+  <p class="author"><a href="https://github.com/yu-ken0207">Kai-Xiang You</a></p>
+  <nav class="buttons" aria-label="Links">
+    <a href="https://github.com/yu-ken0207/site-twin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a>
+    <a href="https://pypi.org/project/site-twin/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>PyPI</a>
+    <a href="https://github.com/yu-ken0207/site-twin/releases/download/v0.3.0/office_sample.tar.gz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Sample data</a>
+    <a href="#video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>Video</a>
+  </nav>
+  <p class="lang"><a href="https://github.com/yu-ken0207/site-twin/blob/main/README.zh-TW.md">繁體中文說明</a></p>
+</header>
+
+<figure class="hero">
+  <img src="media/hero.webp" width="1288" height="360" alt="The robot's camera turning on the spot in an office, beside the scene site-twin built of it, seen from the same place and heading">
+  <figcaption>Left: the robot's own camera, turning on the spot in an office. Right: the scene site-twin built of that office, seen from the same place and heading. Sped up 2.2 times; the view through the windows is blurred.</figcaption>
+</figure>
+
+<section>
+  <h2>In short</h2>
+  <p class="lead">A scene of a real place can look right and still send a robot the wrong way. site-twin says what a scene has to meet before it is used, measures that against what the robot itself saw on the spot, and shows it can be met by building one.</p>
+  <div class="parts">
+    <div class="part"><b>A spec</b><p>The <a href="https://github.com/yu-ken0207/site-twin/blob/main/docs/SITE_SCENE_SPEC.md">Site Scene Spec</a>: conditions a scene of a real place has to meet, each checked by a program, in grades that say what the scene may be used for.</p></div>
+    <div class="part"><b>A measure</b><p>Sensor-level fidelity: how many centimetres the boundaries a robot's lidar finds in the scene are from those it found on the spot, beside the same between two real runs of one route. Recorded runs are enough.</p></div>
+    <div class="part"><b>A builder</b><p>One command turns what a robot (or a phone) recorded into a SimReady scene that meets the spec, and a real office built with it is open sample data.</p></div>
+  </div>
+</section>
+
+<section id="video">
+  <h2>See it run</h2>
+  <video controls preload="metadata" playsinline poster="media/office_overview.jpg" width="1600" height="900">
+    <source src="media/site_twin_90s.mp4" type="video/mp4">
+  </video>
+  <p class="note">Ninety seconds: the sample built by one command, the report it writes, and the route driven in Isaac Sim by a body of the robot's size, with what the real robot saw at each stop in the corner.</p>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <figure class="wide">
+    <a href="media/pipeline_en.jpg"><img src="media/pipeline_en.jpg" width="1545" height="418" alt="From a robot's capture, to things cut out and judged, to a scene checked against the place" loading="lazy"></a>
+  </figure>
+  <p style="margin-top:16px">The robot's runs and its map give the structure, walls with colliders and a matching Nav2 map. Depth and photos cut out each thing standing in it; judgments, by a person or a vision model, say what each is, and it becomes a piece of furniture with a collider, a label and a mass. Runs kept apart as an exam then say how far the scene is from the place: to the robot's lidar, piece by piece, and along a route driven in Isaac Sim by a body of the robot's size.</p>
+</section>
+
+<section>
+  <h2>Results</h2>
+  <h3>Two places, two robots</h3>
+  <div class="table">
+    <table>
+      <thead><tr><th></th><th>Office (real)</th><th>Garage (simulated)</th></tr></thead>
+      <tbody>
+        <tr><td>Size and robot</td><td data-label="Office">11 m × 18 m; a small robot with a planar lidar 10 cm up</td><td data-label="Garage">150 m × 100 m; a Nova Carter with a 3D lidar 1.01 m up</td></tr>
+        <tr><td>Boundary deviation, scene against the place</td><td class="num" data-label="Office">4.70 cm mean, 14.1 cm p95</td><td class="num" data-label="Garage">4.70 cm mean, 10.0 cm p95</td></tr>
+        <tr><td>The same between two real runs</td><td class="num" data-label="Office">1.31 cm, 5.0 cm</td><td class="num" data-label="Garage">1.11 cm, 5.0 cm</td></tr>
+        <tr><td>Route driven in the scene</td><td data-label="Office">21 of 21 stops, nothing touched</td><td data-label="Garage">47 of 47 stops, nothing touched</td></tr>
+        <tr><td>Grade</td><td data-label="Office"><span class="pass">navigation</span>; 43 pieces, the full grade waiting on a person's approval</td><td data-label="Garage"><span class="pass">navigation</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Marks: 5 cm in the mean and 15 cm at the 95th percentile. The office is built from one evening's runs and tested on the patrol of the next morning; it builds from raw data in under two minutes.</p>
+
+  <h3>The two checks see different things</h3>
+  <p>The office scene spoilt on purpose, each time measured by the lidar and driven along the same route:</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Scene</th><th>Cells that differ from the real run</th><th>Route (21 stops)</th></tr></thead>
+      <tbody>
+        <tr><td>as found</td><td class="num" data-label="Cells that differ">1.40%</td><td data-label="Route">21, nothing touched</td></tr>
+        <tr><td>every piece shifted 5 cm</td><td class="num" data-label="Cells that differ">1.35%</td><td data-label="Route">21, 6 pieces touched</td></tr>
+        <tr><td>shifted 10 cm</td><td class="num" data-label="Cells that differ">1.65%</td><td data-label="Route">10, then stuck</td></tr>
+        <tr><td>shifted 20 cm</td><td class="num" data-label="Cells that differ">2.90%</td><td data-label="Route">9 or 10, about 30 touched</td></tr>
+        <tr><td>chairs and stools taken out</td><td class="num" data-label="Cells that differ">2.35%</td><td data-label="Route">21, nothing touched</td></tr>
+        <tr><td>all pieces taken out</td><td class="num" data-label="Cells that differ">5.21%</td><td data-label="Route">21, nothing touched</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px">Missing furniture never stops a route; only the lidar gap sees it. Shifted furniture is felt by the route at 5 cm, where the lidar gap sees nothing. Scene Fidelity asks both.</p>
+  <p class="note">Measured in November 2026, with chairs put where their seats were seen; two real runs of that night differ in 0.40% of cells. More in <a href="https://github.com/yu-ken0207/site-twin/blob/main/docs/EVIDENCE.md">EVIDENCE.md</a>.</p>
+</section>
+
+<section>
+  <h2>The office, built</h2>
+  <figure class="wide">
+    <img src="media/office_overview.jpg" width="1600" height="900" alt="The office scene from above: the bar, the corridor and the meeting room" loading="lazy">
+  </figure>
+  <div class="gallery">
+    <figure><img src="media/office_meeting.jpg" width="1600" height="900" alt="The meeting room in the scene" loading="lazy"><figcaption>The meeting room</figcaption></figure>
+    <figure><img src="media/office_bar.jpg" width="1600" height="900" alt="The bar in the scene" loading="lazy"><figcaption>The bar</figcaption></figure>
+    <figure><img src="media/office_robot_meeting.jpg" width="1600" height="900" alt="Along the meeting table at 16 cm from the floor" loading="lazy"><figcaption>16 cm from the floor, where the robot's camera is: along the meeting table</figcaption></figure>
+    <figure><img src="media/office_robot_roomB.jpg" width="1600" height="900" alt="Under the desks of room B at 16 cm from the floor" loading="lazy"><figcaption>The same height, under the desks of room B</figcaption></figure>
+  </div>
+  <p class="note">43 pieces of furniture, each an asset of its own with a collider, a label and a mass; walls, glass walls and doors judged from the robot's photos. Rendered in Isaac Sim.</p>
+</section>
+
+<section>
+  <h2>Try it</h2>
+<pre><code>pip install site-twin
+
+# the office sample, fetched and built
+python -m site_twin demo
+
+# or a scene you built otherwise, measured against two real runs
+python -m site_twin measure-scene your_scene.usd your_source RUN_A RUN_B</code></pre>
+  <p class="note">Python 3.12 or later. Building needs no GPU; the rest test and the driven route need Isaac Sim (<code>--isaac</code>). Start with <a href="https://github.com/yu-ken0207/site-twin/blob/main/docs/GETTING_STARTED.md">GETTING_STARTED.md</a>.</p>
+</section>
+
+<section>
+  <h2>What is not shown yet</h2>
+  <ul class="limits">
+    <li>That a small boundary deviation means the same navigation results as the place. It is a condition on sensing; task-level fidelity is compared apart, stop by stop, and has no threshold yet.</li>
+    <li>That the 5 cm and 15 cm marks hold elsewhere. They were set on one office; a simulated garage ten times the size, with another robot, gives figures in the same range, which is a first sign and no more.</li>
+    <li>A second real site and a second real robot.</li>
+    <li>A chair's base the lidar would see: it is made by its class below the lidar's height, so the lidar meets a chair's feet on the spot and only its column in the scene.</li>
+    <li>A phone does not see what is low or under a table top; its scenes are not for validating navigation.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cite</h2>
+  <div class="cite">
+<pre id="bibtex"><code>@software{you2026sitetwin,
+  author  = {You, Kai-Xiang},
+  title   = {site-twin: When is a simulation scene of a real place good enough to test a robot in?},
+  year    = {2026},
+  version = {0.3.0},
+  url     = {https://github.com/yu-ken0207/site-twin},
+  license = {Apache-2.0}
+}</code></pre>
+    <button class="copy" type="button" data-copy="bibtex">Copy</button>
+  </div>
+</section>
+
+<footer>
+  Code: Apache-2.0. The office sample data: CC BY 4.0. Scenes in OpenUSD, structured as NVIDIA SimReady, tested and rendered in NVIDIA Isaac Sim.
+</footer>
+</main>
+<script>
+document.querySelectorAll("button.copy").forEach((b) => {
+  b.addEventListener("click", async () => {
+    const text = document.getElementById(b.dataset.copy).innerText;
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+    catch (e) { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

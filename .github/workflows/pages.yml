@@ -1,0 +1,48 @@
+# The project page: site/ with the README's pictures, and the video from the release it is attached to (kept out of
+# the repository), put on GitHub Pages.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/media/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  VIDEO_RELEASE: v0.3.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - run: |
+          mkdir -p _site/media
+          cp site/index.html _site/
+          cp docs/media/* _site/media/
+          gh release download "$VIDEO_RELEASE" --pattern site_twin_90s.mp4 --dir _site/media
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

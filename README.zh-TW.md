@@ -1,6 +1,6 @@
 # site-twin
 
-[English](README.md)
+[English](README.md) · [專案頁](https://yu-ken0207.github.io/site-twin/)
 
 [![tests](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml/badge.svg)](https://github.com/yu-ken0207/site-twin/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/site-twin)](https://pypi.org/project/site-twin/)
