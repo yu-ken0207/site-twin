@@ -24,7 +24,7 @@ site-twin 用三樣東西回答：
 
 ## 90 秒看它跑一次
 
-https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
+https://github.com/user-attachments/assets/cd868aac-b496-4abd-bed1-088670d8752f
 
 一個指令建出範例場景，接著是它寫出的報告，最後在 Isaac Sim 裡讓一個跟機器人一樣大的方塊照路線開一遍，角落是真機在每一站看到的畫面。每一站都到了，沒有碰到任何東西。
 

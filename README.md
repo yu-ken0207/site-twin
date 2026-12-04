@@ -29,7 +29,7 @@ You can use the measure on a scene you built by other means. You do not have to 
 
 ## See it run
 
-https://github.com/user-attachments/assets/bdf0fee1-6e78-40aa-beeb-fb087f2fc398
+https://github.com/user-attachments/assets/cd868aac-b496-4abd-bed1-088670d8752f
 
 Ninety seconds: the sample built by one command, the report it writes, and the route driven in Isaac Sim by a body of
 the robot's size, with what the real robot saw at each stop in the corner. It reaches every stop and touches nothing.
