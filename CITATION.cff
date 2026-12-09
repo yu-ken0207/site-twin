@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use site-twin in your research, please cite it as below."
+type: software
+title: "site-twin"
+abstract: "When is a simulation scene of a real place good enough to test a robot in: a spec, a measure, and a builder that meets them."
+authors:
+  - family-names: "You"
+    given-names: "Kai-Xiang"
+repository-code: "https://github.com/yu-ken0207/site-twin"
+url: "https://yu-ken0207.github.io/site-twin/"
+license: Apache-2.0
+version: "0.3.0"
+date-released: "2026-12-04"
+keywords:
+  - digital twin
+  - robotics
+  - simulation
+  - Isaac Sim
+  - OpenUSD
