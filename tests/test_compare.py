@@ -97,3 +97,57 @@ def test_points_lying_on_the_map_as_they_are_are_not_moved():
     pts = np.array([[0.05 * (c + 0.5), 0.05 * (80 - 1 - 10 + 0.5)] for c in range(15, 60)])
     got = place.fit(pts, pgm, 0.05, (0.0, 0.0), as_they_are=True)
     assert (got["x"], got["y"], got["yaw"]) == (0.0, 0.0, 0.0) and got["share_on_the_map"] == 1.0
+
+
+def _laps(tmp_path, drift_deg):
+    """Two runs round the room twice each, both kept as their wheels said: the pose turned DRIFT_DEG further from
+    the true one by the end of a run, alike in both (a wheel a little off drifts the same way each time)."""
+    place_usd = _scene(tmp_path / "place.usda", ROOM + [DESK, CABINET])
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "site.yaml").write_text(yaml.safe_dump({"name": "room", "robot": {"body": [-0.2, 0.2, -0.15, 0.15], "lidar_height": 0.2},
+                                                   "sensors": {"lidar": {"mount": [0.0, 0.0, 0.2, 0, 0, 0]}}}))
+    own = np.arange(-math.pi, math.pi, 0.01)
+    a = np.linspace(0, 4 * math.pi, 120)
+    true = np.column_stack((100.0 + np.arange(len(a)) * 0.5, 3.0 + 1.6 * np.cos(a), 2.0 + 0.9 * np.sin(a), a + math.pi / 2))
+    ranges = lidar.cast(lidar.sections(place_usd, 0.2), true[:, 1:3], true[:, 3:4] + own[None, :], 12.0)
+    off = np.radians(drift_deg) * np.arange(len(a)) / (len(a) - 1)  # turned about the start, more as it goes
+    c, s = np.cos(off), np.sin(off)
+    x0, y0 = true[0, 1:3]
+    said = np.column_stack((true[:, 0], x0 + c * (true[:, 1] - x0) - s * (true[:, 2] - y0),
+                            y0 + s * (true[:, 1] - x0) + c * (true[:, 2] - y0), true[:, 3] + off))
+    for name in ("r1", "r2"):
+        (src / "runs" / name).mkdir(parents=True)
+        with (src / "runs" / name / "poses.csv").open("w", newline="") as f:
+            csv.writer(f).writerows([["t", "x", "y", "yaw"], *said.tolist()])
+        np.savez(src / "runs" / name / "scans.npz", t=said[:, 0], angle_min=float(own[0]), angle_step=0.01,
+                 ranges=np.where(np.isfinite(ranges), ranges, 0.0).astype(np.float32))
+    return Source(src)
+
+
+def test_runs_on_wheels_alone_are_judged_when_they_did_not_drift(tmp_path):
+    src = _laps(tmp_path, 0.0)
+    scene = _scene(tmp_path / "scene.usda", ROOM + [DESK])
+    got = compare.measure(scene, src, ["r1", "r2"], tmp_path / "out", said=lambda line: None, odometry=True)
+    assert got["trusted"] and got["halves"]["r1"] is not None and got["halves"]["r1"] < lidar.HALVES_MAX_CM
+    assert any(d["kind"] == "missing" for d in got["differences"])
+
+
+def test_runs_drifting_alike_agree_but_are_not_judged(tmp_path, monkeypatch):
+    # the mark is set by a garage's runs; in a room this small the walls a drifting run doubles are near each
+    # other, so here the mark is lowered to what this room's drift reaches
+    monkeypatch.setattr(lidar, "HALVES_MAX_CM", 10.0)
+    src = _laps(tmp_path, 30.0)
+    scene = _scene(tmp_path / "scene.usda", ROOM + [DESK])
+    got = compare.measure(scene, src, ["r1", "r2"], tmp_path / "out", said=lambda line: None, odometry=True)
+    assert lidar.within(got["baseline"]["deviation"])  # the two runs agree: drifting alike, they cannot tell
+    assert not got["trusted"] and got["unsure"] == "drift" and got["passed"] is None and not got["differences"]
+    assert "CANNOT TELL" in compare.verdict(got)
+
+
+def test_runs_on_wheels_alone_that_never_came_back_are_not_judged(tmp_path, monkeypatch):
+    monkeypatch.setattr(lidar, "halves", lambda run, box: None)  # neither half of a run saw what the other did
+    src = _place(tmp_path)
+    scene = _scene(tmp_path / "scene.usda", ROOM + [DESK, CABINET])
+    got = compare.measure(scene, src, ["r1", "r2"], tmp_path / "out", said=lambda line: None, odometry=True)
+    assert got["unsure"] == "unchecked" and "CANNOT TELL" in compare.verdict(got)

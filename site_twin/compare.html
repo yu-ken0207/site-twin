@@ -8,13 +8,13 @@
 <style>
 :root {
   --bg: #ffffff; --ink: #1d1d1f; --soft: #57575c; --faint: #8a8a90; --line: #e3e3e6; --panel: #f6f6f7;
-  --pass: #1a7f37; --pass-bg: #e9f6ec; --fail: #c62828; --fail-bg: #fdecec;
+  --pass: #1a7f37; --pass-bg: #e9f6ec; --fail: #c62828; --fail-bg: #fdecec; --unsure: #8a5a00; --unsure-bg: #fbf3e2;
   --clear: #f1f1f3; --both: #9a9aa2; --missing: #d1242f; --extra: #1764d6; --path: #f0a020; --mark-ink: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111113; --ink: #ececee; --soft: #b0b0b6; --faint: #85858c; --line: #2c2c31; --panel: #1a1a1d;
-    --pass: #4ac26b; --pass-bg: #13261a; --fail: #ff6b6b; --fail-bg: #2c1515;
+    --pass: #4ac26b; --pass-bg: #13261a; --fail: #ff6b6b; --fail-bg: #2c1515; --unsure: #e3b04b; --unsure-bg: #2a2212;
     --clear: #1f1f23; --both: #6e6e76; --missing: #ff5a5f; --extra: #5b9dff; --path: #f0b040; --mark-ink: #111113;
   }
 }
@@ -27,9 +27,9 @@ main { max-width: 960px; margin: 0 auto; padding: 20px 16px 56px; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 h1 { font-size: 1.15rem; font-weight: 600; margin: 18px 0 10px; word-break: break-all; }
 .verdict { display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 14px; }
-.verdict.pass { background: var(--pass-bg); } .verdict.fail { background: var(--fail-bg); }
+.verdict.pass { background: var(--pass-bg); } .verdict.fail { background: var(--fail-bg); } .verdict.unsure { background: var(--unsure-bg); }
 .badge { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.pass .badge { color: var(--pass); } .fail .badge { color: var(--fail); }
+.pass .badge { color: var(--pass); } .fail .badge { color: var(--fail); } .unsure .badge { color: var(--unsure); }
 .verdict p { margin: 0; color: var(--ink); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 0; }
 .stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
@@ -118,7 +118,15 @@ footer { margin-top: 28px; color: var(--faint); font-size: .84rem; }
 const D = /*DATA*/null;
 const $ = (id) => document.getElementById(id);
 const T = {
-  en: { pass: "Pass", fail: "Fail",
+  en: { pass: "Pass", fail: "Fail", unsure: "Cannot tell",
+        unsureSay: (d) => ({
+          runs: `The two real runs are ${d.baseline.deviation.mean_cm} cm apart on average, more than the 5 cm mark`,
+          drift: `Coming back past where it had been, a run found the same walls ${Math.max(...Object.values(d.halves).filter((v) => v !== null))} cm apart on average, so where it thought it was had drifted`,
+          unchecked: "No run came back where it had been, so how far the robot's wheels drifted cannot be checked",
+        })[d.unsure] + ": the robot did not know where it was well enough for the scene to be judged by its lidar.",
+        odoNote: "The recordings did not say where the robot was on a map, only where its wheels said it went, which drifts. Record while the robot localises on a map (AMCL, or slam_toolbox in localisation mode), with a route that comes back where it started.",
+        locNote: "Check the robot's localisation, and record again.",
+        noneUnsure: "Differences are not listed: they cannot be told from where the robot was unsure of itself.",
         passSay: (d) => `The robot's lidar finds the scene's boundaries ${d.mean_cm} cm off on average, within the 5 cm mark.`,
         failSay: (d) => `The robot's lidar finds the scene's boundaries ${d.mean_cm} cm off on average; the mark is 5 cm.`,
         gap: "Scene against the place", base: "Two real runs", cells: "Cells that differ",
@@ -131,7 +139,15 @@ const T = {
         refNote: "One run only: judged beside the office sample's two runs, for reference. Record a second run of the same route to judge your place beside its own.",
         none: "No difference larger than between two real runs.",
         noneFail: "No single difference is larger than between two real runs: many small ones over the whole place add up. The map shows where they lie." },
-  zh: { pass: "通過", fail: "不通過",
+  zh: { pass: "通過", fail: "不通過", unsure: "無法判斷",
+        unsureSay: (d) => ({
+          runs: `兩趟真機之間平均差 ${d.baseline.deviation.mean_cm} cm，超過 5 cm 的門檻`,
+          drift: `回到走過的地方時，同一面牆前後看到的位置平均差 ${Math.max(...Object.values(d.halves).filter((v) => v !== null))} cm，表示機器人估的位置漂掉了`,
+          unchecked: "沒有一趟回到走過的地方，無法檢查輪子推算的位置偏了多少",
+        })[d.unsure] + "：機器人不夠確定自己在哪裡，沒辦法用它的光達判斷場景。",
+        odoNote: "錄影裡沒有機器人在地圖上的位置，只有輪子推算的位置，會越走越偏。請在機器人用地圖定位時錄（AMCL，或 slam_toolbox 的定位模式），路線最後回到起點。",
+        locNote: "請檢查機器人的定位，再錄一次。",
+        noneUnsure: "沒有列出差異：機器人自己的位置就不確定，分不出哪些是場景的差異。",
         passSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，在 5 cm 的門檻內。`,
         failSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，超過 5 cm 的門檻。`,
         gap: "場景對現場", base: "兩趟真機之間", cells: "不同的格子",
@@ -151,14 +167,19 @@ const size = (d) => `${d.w.toFixed(2)} × ${d.h.toFixed(2)} m`;
 function text() {
   const t = T[lang];
   $("scene").textContent = D.scene;
-  $("verdict").className = "verdict " + (ok ? "pass" : "fail");
-  $("verdict").innerHTML = `<span class="badge">${ok ? "✓ " + t.pass : "✕ " + t.fail}</span><p>${(ok ? t.passSay : t.failSay)(D.deviation)}${D.reference ? `<br><small>${t.refNote}</small>` : ""}</p>`;
+  if (!D.trusted) {
+    $("verdict").className = "verdict unsure";
+    $("verdict").innerHTML = `<span class="badge">? ${t.unsure}</span><p>${t.unsureSay(D)}<br><small>${D.odometry ? t.odoNote : t.locNote}</small></p>`;
+  } else {
+    $("verdict").className = "verdict " + (ok ? "pass" : "fail");
+    $("verdict").innerHTML = `<span class="badge">${ok ? "✓ " + t.pass : "✕ " + t.fail}</span><p>${(ok ? t.passSay : t.failSay)(D.deviation)}${D.reference ? `<br><small>${t.refNote}</small>` : ""}</p>`;
+  }
   $("stats").innerHTML = [
     [t.gap, `${D.deviation.mean_cm} cm`, `${D.deviation.p95_cm} cm ${t.p95}`],
     [D.reference ? t.baseRef : t.base, `${D.baseline.deviation.mean_cm} cm`, `${D.baseline.deviation.p95_cm} cm ${t.p95}`],
     [t.cells, `${(D.share * 100).toFixed(2)}%`, `${(D.baseline.share * 100).toFixed(2)}% ${D.reference ? t.vsRef : t.vs}`]]
     .map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
-  $("list").innerHTML = D.diffs.length ? "" : `<p class="empty">${ok ? t.none : t.noneFail}</p>`;
+  $("list").innerHTML = D.diffs.length ? "" : `<p class="empty">${!D.trusted ? t.noneUnsure : ok ? t.none : t.noneFail}</p>`;
   if (D.diffs.length) $("list").innerHTML = D.diffs.map((d, i) =>
     `<button class="row" type="button" data-i="${i}" aria-current="${i === picked}"><span class="num ${d.kind}">${i + 1}</span>` +
     `<span><b>${d.kind === "missing" ? t.missing : t.extra}</b><br><span class="where">${t.at} (${d.x}, ${d.y}) m</span></span>` +

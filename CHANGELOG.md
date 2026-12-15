@@ -10,6 +10,12 @@
 - `from-rosbag` takes the map from the bag when it holds one; `--map` is no longer required.
 - A scene already standing on the robot's map is measured where it stands: the fit no longer slides it along a long
   corridor, and is not searched for at all (minutes for a large place).
+- `compare` takes recordings made without localising on a map, as their odometry has them, and judges by them only
+  if each run, coming back past where it had been, finds the walls where it found them before. Otherwise, and
+  wherever the two real runs are further apart than the marks, the verdict is CANNOT TELL, not a verdict on the
+  scene.
+- Laying a scene on what the lidar found in a large place takes seconds, not minutes: the turns are searched first
+  on coarser cells.
 - An option's value may start with a minus sign (`--body -0.3,0.3,-0.2,0.2`).
 
 ## 0.3.0 (2026-12-04)

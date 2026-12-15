@@ -1,7 +1,9 @@
 """A run of a source written as a ROS 2 recording (rosbag2), as a robot localising on its map would have recorded
 it: to try from-rosbag on, where no robot of one's own is at hand.
 
-  python tools/source_to_rosbag.py SOURCE RUN BAG
+  python tools/source_to_rosbag.py SOURCE RUN BAG [--odometry-only]
+
+--odometry-only leaves the map out of /tf, as a robot recorded without localising would.
 
 Only what from-rosbag reads: /tf (map to odom, odom to base_link), /tf_static (the lidar and the camera on the
 robot), /scan (a planar lidar's scans as they were kept), /camera/image/compressed and /camera/camera_info, and, where the
@@ -21,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from site_twin.source import mount_R  # noqa: E402
 
 src, run, bag = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+with_map = "--odometry-only" not in sys.argv[4:]
 site = yaml.safe_load((src / "site.yaml").read_text())
 ts = get_typestore(Stores.ROS2_JAZZY)
 T = ts.types
@@ -62,7 +65,7 @@ with Writer(bag, version=9) as w:
     put(c_static, t0, T["tf2_msgs/msg/TFMessage"](transforms=fixed), "tf2_msgs/msg/TFMessage")
     for t, x, y, yaw in poses:  # the map to odom as a localiser says it (here: no drift), odom to the base as the wheels say it
         put(c_tf, t, T["tf2_msgs/msg/TFMessage"](transforms=[
-            tf(t, "map", "odom", (0, 0, 0), (0, 0, 0, 1)),
+            *([tf(t, "map", "odom", (0, 0, 0), (0, 0, 0, 1))] if with_map else []),
             tf(t, "odom", "base_link", (x, y, 0), (0, 0, math.sin(yaw / 2), math.cos(yaw / 2)))]), "tf2_msgs/msg/TFMessage")
     a0, da = float(z["angle_min"]), float(z["angle_step"])
     near, far = lidar.get("range") or (0.05, 100.0)

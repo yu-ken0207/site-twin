@@ -125,25 +125,37 @@ def photo_of(d: dict, shots: list[dict], cams: dict, detector) -> str | None:
 
 def compare(scene: Path, bags: list[Path], out: Path, map_yaml: Path | None = None, body: tuple[float, ...] | None = None,
             scan: str | None = None, points: str | None = None, image: str | None = None, camera_info: str | None = None,
-            placed: tuple[float, float, float] | str | None = None, said=print) -> dict:
+            placed: tuple[float, float, float] | str | None = None, said=print, fixed: str | None = None) -> dict:
     if not 1 <= len(bags) <= 2:
         raise SystemExit("one or two recordings of the place: the first is measured, the second says how far two real runs are apart")
     src_dir = out / "source"
     shutil.rmtree(src_dir, ignore_errors=True)
-    runs = []
+    runs, fixed = [], None  # where the robot was on its map; if a bag has no map, where its odometry says
     for k, bag in enumerate(bags, 1):
         img, info = (image, camera_info) if image else cameras_in(bag)
         said(f"reading {bag.name}" + (f" (photos from {img})" if img else ""))
         got = from_rosbag.write(bag, src_dir, map_yaml, body or BODY, "site", f"run{k}", scan=scan, points=points,
-                                image=img, camera_info=info)
+                                image=img, camera_info=info, fixed=fixed)
+        if fixed is None and got["fixed"] == "odom" and runs:  # the first had a map, this has not: all from odometry
+            return compare(scene, bags, out, map_yaml, body, scan, points, image, camera_info, placed, said, "odom")
+        fixed = got["fixed"]
         runs.append(got["run"])
-    return measure(scene, Source(src_dir), runs, out, placed, said, [b.name for b in bags])
+    if fixed == "odom":
+        if len(runs) < 2:
+            raise SystemExit("the recording does not say where the robot was on a map, only where its wheels say it went, "
+                             "which drifts: record the route twice, so that how far the two runs are apart says whether "
+                             "the drift is small enough to judge by")
+        said("the recordings do not say where the robot was on a map: taken where its wheels say it went (odometry), "
+             "and judged only if the two runs agree")
+    return measure(scene, Source(src_dir), runs, out, placed, said, [b.name for b in bags], odometry=fixed == "odom")
 
 
 def measure(scene: Path, src: Source, runs: list[str], out: Path, placed: tuple[float, float, float] | str | None = None,
-            said=print, names: list[str] | None = None) -> dict:
+            said=print, names: list[str] | None = None, odometry: bool = False) -> dict:
     """SCENE against the source's real run RUNS[0], beside how far RUNS[1] is from it (or the office's, for
-    reference, when there is no second): the report written to OUT, and what the terminal says it from."""
+    reference, when there is no second): the report written to OUT, and what the terminal says it from. Where the
+    two real runs are further apart than the marks, the robot did not know where it was well enough for the scene
+    to be judged by its lidar (ODOMETRY: its poses were its wheels' alone), and nothing is judged."""
     if placed is None:
         placed = tuple(any_scene.placed_by_fit(scene, src, runs[0])["placed"])
         if any(abs(v) > 1e-6 for v in placed):
@@ -164,7 +176,17 @@ def measure(scene: Path, src: Source, runs: list[str], out: Path, placed: tuple[
     else:
         baseline = REFERENCE
     found = lumps((("extra", got["only_first"]), ("missing", got["only_second"])), box)
-    listed = [d for d in found if d["cells"] > baseline["noise_cells"]]
+    halves = {name: lidar.halves(src.run(name), box) for name in runs}
+    if other is not None and not lidar.within(baseline["deviation"]):
+        unsure = "runs"  # the two real runs disagree
+    elif any(h and h["mean_cm"] > lidar.HALVES_MAX_CM for h in halves.values()):
+        unsure = "drift"  # a run disagrees with itself where it came back
+    elif odometry and not any(halves.values()):
+        unsure = "unchecked"  # wheels alone, and no run came back where it had been to check them by
+    else:
+        unsure = None
+    trusted = unsure is None
+    listed = [d for d in found if d["cells"] > baseline["noise_cells"]] if trusted else []
     shots = [p for r in runs for p in src.run(r).photos()]
     if shots and listed:
         if not (people.MODEL_DIR / people.MODEL_NAME).is_file():
@@ -180,13 +202,15 @@ def measure(scene: Path, src: Source, runs: list[str], out: Path, placed: tuple[
     grid[got["only_first"]], grid[got["only_second"]] = CODES["extra"], CODES["missing"]
     rows = np.flipud(grid.T)  # the picture's rows from the top, y up
     passed = lidar.within(deviation)
-    data = {"scene": scene.name, "runs": names or runs, "reference": other is None, "passed": passed,
+    data = {"scene": scene.name, "runs": names or runs, "reference": other is None, "passed": passed if trusted else None,
+            "trusted": trusted, "unsure": unsure, "odometry": odometry,
+            "halves": {n: h["mean_cm"] if h else None for n, h in halves.items()},
             "deviation": deviation, "baseline": baseline, "share": got["share"], "max": lidar.DEVIATION_MAX_CM,
             "box": [box[0] * cells.CELL, box[1] * cells.CELL, (box[2] + 1) * cells.CELL, (box[3] + 1) * cells.CELL],
             "cell": cells.CELL, "grid_w": int(rows.shape[1]), "grid_h": int(rows.shape[0]),
             "grid": base64.b64encode(rows.tobytes()).decode(),
             "path": [[round(float(x), 2), round(float(y), 2)] for x, y in L["path"][::max(1, len(L["path"]) // 400)]],
-            "diffs": listed, "others": len(found) - len(listed), "placed": list(placed) if placed else None}
+            "diffs": listed, "others": len(found) - len(listed) if trusted else 0, "placed": list(placed) if placed else None}
     out.mkdir(parents=True, exist_ok=True)
     page = resources.files("site_twin").joinpath("compare.html").read_text(encoding="utf-8")
     (out / "report.html").write_text(page.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
@@ -198,11 +222,19 @@ def measure(scene: Path, src: Source, runs: list[str], out: Path, placed: tuple[
 def verdict(r: dict) -> str:
     """What the terminal says."""
     d, b = r["deviation"], r["baseline"]["deviation"]
-    lines = [f"{r['scene']} against the place: {'PASS' if r['passed'] else 'FAIL'}",
+    said = "CANNOT TELL" if not r["trusted"] else "PASS" if r["passed"] else "FAIL"
+    lines = [f"{r['scene']} against the place: {said}",
              f"  lidar gap       mean {d['mean_cm']} cm, 95th percentile {d['p95_cm']} cm (marks {r['max']['mean_cm']:g} and {r['max']['p95_cm']:g} cm)",
              f"  two real runs   mean {b['mean_cm']} cm, 95th percentile {b['p95_cm']} cm"
              + ("  (the office sample's, for reference: record a second run to judge)" if r["reference"] else "")]
-    if r["differences"]:
+    if not r["trusted"]:
+        why = {"runs": "the two real runs are further apart than the marks",
+               "drift": "a run finds the same walls in two places where it came back past them, so its pose drifted",
+               "unchecked": "no run came back where it had been, so how far its wheels drifted cannot be checked"}[r["unsure"]]
+        lines.append(f"  {why}: the robot did not know where it was well enough to judge by")
+        lines.append("  record while the robot localises on a map (AMCL, or slam_toolbox in localisation mode)"
+                     if r["odometry"] else "  check its localisation, and record again")
+    elif r["differences"]:
         lines.append(f"  where it differs most ({len(r['differences'])}, larger than between two real runs):")
         for k, x in enumerate(r["differences"][:5], 1):
             what = "missing in the scene" if x["kind"] == "missing" else "in the scene, not on the spot"

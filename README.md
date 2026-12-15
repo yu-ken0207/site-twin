@@ -73,7 +73,9 @@ Two ROS 2 recordings of the place, the robot localising on a map as it went. The
 a report in one HTML file: the boundary deviation (at most 5 cm in the mean and 15 cm at the 95th percentile
 passes) beside the same between the two runs, a map of where scene and place differ, and the largest differences,
 each on a photo where the bag has a camera. With one recording it is judged beside the office sample's two runs,
-for reference only. No simulator. A folder laid out as [docs/INPUT_SPEC.md](docs/INPUT_SPEC.md) says is measured
+for reference only. Recordings made without localising on a map are taken where the wheels said the robot went,
+and judged only if each run, coming back past where it had been, finds the walls where it found them before
+(otherwise the verdict is CANNOT TELL). No simulator. A folder laid out as [docs/INPUT_SPEC.md](docs/INPUT_SPEC.md) says is measured
 with `measure-scene`.
 
 ## Build a scene

@@ -18,6 +18,7 @@ import yaml
 
 from . import cells, navmap, occupancy, source
 
+COARSE_CELLS = 1024  # a map larger than this many cells across is searched first on cells pooled to it
 COARSE_DEG = 1.0  # every such turn is tried, at every shift of a cell
 FINE_DEG = ((0.5, 0.05), (0.05, 0.005))  # then the turn is searched round the best: span and step (deg), twice
 FINE_TIMES, FINE_WITHIN_M = 20, 0.30  # ...the shift at each fitted by pulling every cell to the nearest on the map within this
@@ -70,14 +71,20 @@ def _coarse(onto: Onto, centred: np.ndarray, clear: np.ndarray):
     floor across that room's walls and tables): that count, the turn and the shift (of the points centred and
     turned)."""
     import cv2
-    h, w = onto.occ.shape
-    near = cv2.dilate(onto.occ, np.ones((3, 3), np.uint8)).astype(np.float32)  # a wider band cannot tell one degree from the next
+    occ = onto.occ
+    k = max(1, math.ceil(max(occ.shape) / COARSE_CELLS))  # a large map searched on cells k times the size
+    if k > 1:
+        h, w = (-(-v // k) for v in occ.shape)
+        occ = np.pad(occ, ((0, h * k - occ.shape[0]), (0, w * k - occ.shape[1]))).reshape(h, k, w, k).max(axis=(1, 3))
+    res = onto.resolution * k
+    h, w = occ.shape
+    near = cv2.dilate(occ, np.ones((3, 3), np.uint8)).astype(np.float32)  # a wider band cannot tell one degree from the next
     n = 1 << int(math.ceil(math.log2(max(h, w) * 2)))
     target = np.fft.rfft2(near[::-1], (n, n))  # the map with its rows upwards, as the points are laid
-    stands = np.fft.rfft2(onto.occ[::-1].astype(np.float32), (n, n))
+    stands = np.fft.rfft2(occ[::-1].astype(np.float32), (n, n))
 
     def gridded(p: np.ndarray, lo: np.ndarray) -> np.ndarray:
-        ij = np.unique(np.floor((p - lo) / onto.resolution).astype(int), axis=0)
+        ij = np.unique(np.floor((p - lo) / res).astype(int), axis=0)
         ij = ij[(ij >= 0).all(axis=1) & (ij < n).all(axis=1)]
         grid = np.zeros((n, n), np.float32)
         grid[ij[:, 1], ij[:, 0]] = 1
@@ -92,7 +99,9 @@ def _coarse(onto: Onto, centred: np.ndarray, clear: np.ndarray):
         r, c = np.unravel_index(int(np.argmax(score)), score.shape)
         best = float(score[r, c])
         r, c = (r if r < n // 2 else r - n), (c if c < n // 2 else c - n)
-        return best, deg, np.array([onto.origin[0] + c * onto.resolution, onto.origin[1] + r * onto.resolution]) - lo
+        # the map's top row is at the same height pooled or not: counted from the bottom, the pooled one starts lower
+        bottom = onto.origin[1] + (onto.occ.shape[0] - h * k) * onto.resolution
+        return best, deg, np.array([onto.origin[0] + c * res, bottom + r * res]) - lo
     return laid
 
 

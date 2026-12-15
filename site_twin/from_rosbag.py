@@ -16,9 +16,10 @@ What the bag has to hold:
 MAP.yaml is the Nav2 map the robot was localised on.
 
 THE ROBOT HAS TO HAVE BEEN LOCALISING while it was recorded (AMCL, a SLAM in localisation mode, ...): the bag must
-say where its base is on the map. With wheel odometry alone the pose drifts, walls come out bent and doubled, and
-nothing here can put that right; then the frame `map` is missing from /tf, and this refuses rather than build on it
-(--fixed odom overrides, for a simulator whose odometry is exact).
+say where its base is on the map. With wheel odometry alone the pose drifts and walls come out bent and doubled;
+then the frame `map` is missing from /tf, and this refuses rather than build on it (--fixed odom overrides, for a
+simulator whose odometry is exact). `site-twin compare` takes such bags as their odometry has it, and judges by
+them only where they show they did not drift (compare.py).
 
 Topics are found by their message type; where a bag has several of a type, name the one meant.
 """
@@ -137,7 +138,7 @@ def _points(msg) -> np.ndarray:
 
 
 def write(bag: Path, out: Path, map_yaml: Path | None, body: tuple[float, ...], name: str, run: str = "run1", scan: str | None = None,
-          points: str | None = None, image: str | None = None, camera_info: str | None = None, fixed: str = "map",
+          points: str | None = None, image: str | None = None, camera_info: str | None = None, fixed: str | None = "map",
           base: str = "base_link", depth: str | None = None, depth_info: str | None = None, nearest: float | None = None) -> dict:
     try:
         from rosbags.highlevel import AnyReader
@@ -149,6 +150,8 @@ def write(bag: Path, out: Path, map_yaml: Path | None, body: tuple[float, ...], 
         for c, _, raw in reader.messages([c for c in reader.connections if c.msgtype == "tf2_msgs/msg/TFMessage"]):
             frames.add(reader.deserialize(raw, c.msgtype), stamp)
         frames.sorted()
+        if fixed is None:  # the map if the bag has it, odometry if not
+            fixed = "map" if frames.path("map", base) is not None else "odom"
         way = frames.path(fixed, base)
         if way is None:
             known = sorted({f for e in frames.edges for f in e})
@@ -285,7 +288,7 @@ def write(bag: Path, out: Path, map_yaml: Path | None, body: tuple[float, ...], 
         {"name": name, "robot": {"body": [float(v) for v in body], "lidar_height": round(float(mounted[2, 3]), 4)},
          "start": [round(float(v), 4) for v in poses[0][1:]], "sensors": sensors,
          "from": {"recorder": f"a ROS 2 recording ({bag.name}); the pose is {base} in {fixed} as /tf had it"}}, sort_keys=False), encoding="utf-8")
-    return {"source": str(out), "run": run, "poses": len(poses), "scans": len(t_scan), "photos": shots, "depth_frames": deep,
+    return {"source": str(out), "run": run, "fixed": fixed, "poses": len(poses), "scans": len(t_scan), "photos": shots, "depth_frames": deep,
             "seconds": round(t1 - t0, 1),
             "lidar": lidar.topic, "camera": cam.topic if cam is not None else None}
 

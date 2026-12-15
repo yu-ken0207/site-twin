@@ -73,3 +73,23 @@ def test_a_recording_that_does_not_say_where_the_robot_was_on_a_map_is_refused(t
     with pytest.raises(SystemExit) as e:
         from_rosbag.write(tmp_path / "rec", tmp_path / "out", src / "map" / "map.yaml", (-0.2, 0.2, -0.15, 0.15), "room", fixed="world")
     assert "localising" in str(e.value)
+
+
+def test_a_recording_without_a_map_is_read_where_its_wheels_say_when_asked_either(tmp_path):
+    from site_twin import from_rosbag
+    src = _source(tmp_path)
+    subprocess.run([sys.executable, str(TOOL), str(src), "r", str(tmp_path / "rec"), "--odometry-only"], check=True, capture_output=True)
+    with pytest.raises(SystemExit) as e:
+        from_rosbag.write(tmp_path / "rec", tmp_path / "a", None, (-0.2, 0.2, -0.15, 0.15), "room", "r", image="/camera/image/compressed", camera_info="/camera/camera_info")
+    assert "localising" in str(e.value)
+    got = from_rosbag.write(tmp_path / "rec", tmp_path / "b", None, (-0.2, 0.2, -0.15, 0.15), "room", "r", fixed=None, image="/camera/image/compressed", camera_info="/camera/camera_info")
+    assert got["fixed"] == "odom" and got["scans"] == 4
+
+
+def test_compare_wants_two_recordings_made_without_a_map(tmp_path):
+    from site_twin import compare
+    src = _source(tmp_path)
+    subprocess.run([sys.executable, str(TOOL), str(src), "r", str(tmp_path / "rec"), "--odometry-only"], check=True, capture_output=True)
+    with pytest.raises(SystemExit) as e:
+        compare.compare(tmp_path / "scene.usda", [tmp_path / "rec"], tmp_path / "out", body=(-0.2, 0.2, -0.15, 0.15), said=lambda line: None)
+    assert "twice" in str(e.value)

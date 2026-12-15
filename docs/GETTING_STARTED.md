@@ -247,7 +247,13 @@ site-twin compare scene.usd first_run.bag second_run.bag [--out DIR] [--body X0,
 ```
 
 The lidar and the camera are found in the bags by their message types (name them with `--scan`, `--points`,
-`--image`, `--camera-info` where a bag holds several); the robot must have been localising on a map. The scene is
+`--image`, `--camera-info` where a bag holds several). The robot should have been localising on a map (AMCL, or
+slam_toolbox in localisation mode). Bags without the `map` frame are taken where the wheels said the robot went
+(odometry): then both runs are needed, and the route should come back where it started. Odometry that drifts a
+little off on every run drifts alike on both, so the two runs agreeing says nothing of it; each run's first half is
+therefore laid against its second, where both saw the same walls, and if they are more than 20 cm apart on average
+the verdict is CANNOT TELL rather than a verdict on the scene. In a small room a slight drift stays under that and is
+not caught. The same holds for any pair of runs further apart than the marks. The scene is
 laid on what the lidar found unless it already stands on the robot's map, or `--placed X,Y,YAW` says where it
 stands. You get the verdict in the terminal and `DIR/report.html`, one file to open anywhere: the boundary
 deviation beside the two runs', a map of where they differ, the differences larger than between the two runs,

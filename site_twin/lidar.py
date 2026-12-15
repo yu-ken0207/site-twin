@@ -19,6 +19,9 @@ import numpy as np
 from . import cells, occupancy
 from .source import Run, Source, at
 
+HALVES_MAX_CM = 20.0  # a run's halves further apart than this on average: its pose drifted. Garage runs: 5-9 cm
+# localised or on the simulator's odometry, 40-50 cm with odometry drifting 0.3 or 1 degree a metre (2026-12-15)
+HALVES_CELLS = 200  # a run's two halves both found this many boundary cells where both went: it came back where it had been
 REACH_M = 3.0  # cells within this of where the robot went are compared (a patrol's reach in amr-cockpit)
 PIXEL_M = 0.01  # the cut is drawn this fine: a chair leg is a post of 2 cm
 STEP_RAD = math.radians(0.5)  # between a lidar's beams, where neither its scans nor site.yaml say
@@ -232,6 +235,31 @@ def deviation(a: cells.Snapshot, b: cells.Snapshot, near_a: np.ndarray, near_b: 
     if not len(d):
         return {"mean_cm": None, "p95_cm": None, "cells": 0}
     return {"mean_cm": round(float(d.mean()) * 100, 2), "p95_cm": round(float(np.percentile(d, 95)) * 100, 1), "cells": int(len(d))}
+
+
+def halves(run: Run, box: cells.Box) -> dict | None:
+    """How far apart a planar lidar's run finds the boundaries in its first half and in its second, where both
+    went (deviation): a robot whose pose drifts finds the same wall in two places when it comes back past it,
+    though two runs drifting alike agree with each other. None for a run that never came back where it had been,
+    or whose lidar is not a planar one."""
+    with np.load(run.dir / "scans.npz") as z:
+        if "ranges" not in z.files:
+            return None
+        t, r = np.asarray(z["t"], float), np.asarray(z["ranges"], float)
+        lo, step = float(z["angle_min"]), float(z["angle_step"])
+    near, far = run._sensor("lidar").get("range") or (0.0, None)
+    r = np.where((r >= near) & (r <= (far or cells.FREE_M)), r, 0.0)
+    poses = run.poses()
+    mid = (t[0] + t[-1]) / 2
+    got = []
+    for half in (t < mid, t >= mid):
+        p = at(poses, t[half])
+        got.append((cells.Snapshot.of(run.name, cells.planar(lo, step, r[half], p, run._lidar_mount()), box),
+                    near_path(box, p[:, :2], REACH_M)))
+    (a, near_a), (b, near_b) = got
+    both = near_a & near_b
+    found = deviation(a, b, both, both)
+    return found if found["cells"] >= HALVES_CELLS else None
 
 
 def _low_found(src: Source, name: str) -> np.ndarray | None:
