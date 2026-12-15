@@ -23,6 +23,7 @@ FINE_DEG = ((0.5, 0.05), (0.05, 0.005))  # then the turn is searched round the b
 FINE_TIMES, FINE_WITHIN_M = 20, 0.30  # ...the shift at each fitted by pulling every cell to the nearest on the map within this
 OTHERWISE_DEG = 20  # a fit turned more than this from the best is another fit
 NEAR_M = 0.10  # a cell stands where the map has it if something stands on the map within this
+LAID_ALREADY = 0.8  # this share of the cells on the map as they come, the turn and shift round there only are looked for
 
 
 KEPT = ".before-place"  # each file rewritten is kept beside itself under this ending
@@ -122,7 +123,7 @@ def _fine(onto: Onto, centred: np.ndarray, laid, deg: float) -> tuple[float, np.
 
 
 def fit(points: np.ndarray, pgm: np.ndarray, resolution: float, origin: tuple[float, float],
-        clear: np.ndarray | None = None) -> dict:
+        clear: np.ndarray | None = None, as_they_are: bool = False) -> dict:
     """The turn and shift (yaw, x, y) that lay POINTS (x, y: where a source found something standing) on the map's
     occupied cells: as many as can be within NEAR_M of one, and as few as can be of CLEAR (where it saw the floor
     clear) on one. Also the share for the best fit turned otherwise,
@@ -131,6 +132,11 @@ def fit(points: np.ndarray, pgm: np.ndarray, resolution: float, origin: tuple[fl
     onto = Onto.of(pgm, resolution, origin)
     centre = points.mean(axis=0)
     centred = points - centre
+    if as_they_are:  # AS_THEY_ARE: most likely laid already (a scene built on the robot's own map). Taken as they
+        # are when most lie on the map so: pulled to the nearest, a long corridor slides them along its walls
+        share = float((onto.nearest(points)[0] <= NEAR_M).mean())
+        if share >= LAID_ALREADY:
+            return {"yaw": 0.0, "x": 0.0, "y": 0.0, "share_on_the_map": round(share, 3), "share_turned_otherwise": None}
     laid = _coarse(onto, centred, (clear if clear is not None else np.zeros((0, 2))) - centre)
     tries = [laid(deg) for deg in np.arange(0.0, 360.0, COARSE_DEG)]
     best = max(tries, key=lambda t: t[0])

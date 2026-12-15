@@ -240,7 +240,21 @@ The office, for reference:
 
 ## 10. Measuring a scene built otherwise
 
-A scene need not be site-twin's to be measured: give a USD and a source folder with two real runs. No simulator.
+A scene need not be site-twin's to be measured. From ROS 2 recordings of the place, in one go:
+
+```bash
+site-twin compare scene.usd first_run.bag second_run.bag [--out DIR] [--body X0,X1,Y0,Y1]
+```
+
+The lidar and the camera are found in the bags by their message types (name them with `--scan`, `--points`,
+`--image`, `--camera-info` where a bag holds several); the robot must have been localising on a map. The scene is
+laid on what the lidar found unless it already stands on the robot's map, or `--placed X,Y,YAW` says where it
+stands. You get the verdict in the terminal and `DIR/report.html`, one file to open anywhere: the boundary
+deviation beside the two runs', a map of where they differ, the differences larger than between the two runs,
+each on the photo that sees it best with every person in it filled solid. One bag alone is judged beside the
+office sample's two runs, for reference only.
+
+From a source folder (section 1), with what the scene says of itself:
 
 ```bash
 python -m site_twin measure-scene scene.usd my_site RUN_A RUN_B --picture gap.png
@@ -252,9 +266,9 @@ It reports three things:
   axis it states.
 - **Collision Completeness**: whether every mesh collides and has a class label. Where nothing in the scene is a
   collider, every mesh is taken to stand.
-- **Scene Fidelity**: what a robot's lidar would find in the scene along run A, against what it found, over
-  how far runs A and B are apart. 1.5 or less passes. In `gap.png` grey is in both, red in the scene only, blue
-  in the place only.
+- **Scene Fidelity**: how far the boundaries a robot's lidar would find in the scene along run A are from those it
+  found, beside the same between runs A and B. At most 5 cm in the mean and 15 cm at the 95th percentile passes.
+  In `gap.png` grey is in both, red in the scene only, blue in the place only.
 
 Mind:
 

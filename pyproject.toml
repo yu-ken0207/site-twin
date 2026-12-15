@@ -37,6 +37,9 @@ validate = ["simready-validate>=2026.10"]
 rosbag = ["rosbags>=0.10"]  # from-rosbag: a ROS 2 recording made a source, read without ROS
 mcp = ["mcp>=2"]  # the judging as tools an assistant calls (site_twin.mcp_server)
 
+[project.scripts]
+site-twin = "site_twin.__main__:main"
+
 [project.urls]
 Homepage = "https://github.com/yu-ken0207/site-twin"
 Documentation = "https://github.com/yu-ken0207/site-twin/blob/main/docs/GETTING_STARTED.md"
@@ -45,6 +48,9 @@ Changelog = "https://github.com/yu-ken0207/site-twin/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["site_twin*"]
+
+[tool.setuptools.package-data]
+site_twin = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

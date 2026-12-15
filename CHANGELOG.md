@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **`site-twin compare`**: a scene against one or two ROS 2 recordings of the place, in one command. The verdict in
+  the terminal; a report in one HTML file, in English and Chinese, with a map of where scene and place differ, the
+  differences larger than between the two real runs, and each on the photo that sees it best (people filled
+  solid). One recording alone is judged beside the office sample's runs, for reference only.
+- `site-twin` is a command of its own once installed (`python -m site_twin` still works).
+- `from-rosbag` takes the map from the bag when it holds one; `--map` is no longer required.
+- A scene already standing on the robot's map is measured where it stands: the fit no longer slides it along a long
+  corridor, and is not searched for at all (minutes for a large place).
+- An option's value may start with a minus sign (`--body -0.3,0.3,-0.2,0.2`).
+
 ## 0.3.0 (2026-12-04)
 
 - **The office sample is out.** `python -m site_twin demo` fetches it (237 MB, CC BY 4.0) and builds it. On its own

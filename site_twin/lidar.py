@@ -305,12 +305,13 @@ def low_report(usd: Path, src: Source, replayed: str, other: str,
             "height_apart_cm": round(float(np.abs(real_top[both] - scene_top[both]).mean()) * 100, 1) if both.any() else None}
 
 
-def report(usd: Path, src: Source, replayed: str, other: str, area: tuple[float, float, float, float] | None = None,
-           picture: Path | None = None, placed: tuple[float, float, float] | None = None) -> dict:
-    """The scene USD against the real run REPLAYED, measured against how far REPLAYED and OTHER (two real runs of
-    SRC) are from each other. AREA: only the cells within x0, y0, x1, y1 are compared. PICTURE: where the three
-    stand, drawn (grey both, red the scene only, blue the real robot only)."""
-    real = {name: src.run(name) for name in (replayed, other)}
+def laid(usd: Path, src: Source, replayed: str, other: str | None, area: tuple[float, float, float, float] | None = None,
+         placed: tuple[float, float, float] | None = None) -> dict:
+    """The scene USD and the real run REPLAYED on the same cells, and OTHER (a second real run of SRC, or None): each
+    one's cells, which are within reach of its way, and how the scene and REPLAYED, and REPLAYED and OTHER, are apart.
+    AREA: only the cells within x0, y0, x1, y1 are compared."""
+    names = [replayed, *([other] if other else [])]
+    real = {name: src.run(name) for name in names}
     rows = {name: run.lidar() for name, run in real.items()}
     paths = {name: run.poses()[:, 1:3] for name, run in real.items()}
     lo = np.vstack(list(paths.values())).min(axis=0) - REACH_M - 0.5
@@ -323,9 +324,19 @@ def report(usd: Path, src: Source, replayed: str, other: str, area: tuple[float,
         within = (x >= area[0]) & (x <= area[2]) & (y >= area[1]) & (y <= area[3])
         near = {name: n & within for name, n in near.items()}
     snap = {name: cells.Snapshot.of(name, rows[name], box) for name in real}
-    yard = apart(snap[replayed], snap[other], near[replayed], near[other])
     twin = cells.Snapshot.of("scene", scanned(usd, real[replayed], placed), box)
-    got = apart(twin, snap[replayed], near[replayed], near[replayed])
+    return {"box": box, "near": near, "snap": snap, "twin": twin, "path": paths[replayed],
+            "got": apart(twin, snap[replayed], near[replayed], near[replayed]),
+            "yard": apart(snap[replayed], snap[other], near[replayed], near[other]) if other else None}
+
+
+def report(usd: Path, src: Source, replayed: str, other: str, area: tuple[float, float, float, float] | None = None,
+           picture: Path | None = None, placed: tuple[float, float, float] | None = None) -> dict:
+    """The scene USD against the real run REPLAYED, measured against how far REPLAYED and OTHER (two real runs of
+    SRC) are from each other. AREA: only the cells within x0, y0, x1, y1 are compared. PICTURE: where the three
+    stand, drawn (grey both, red the scene only, blue the real robot only)."""
+    L = laid(usd, src, replayed, other, area, placed)
+    snap, near, twin, got, yard = L["snap"], L["near"], L["twin"], L["got"], L["yard"]
     if picture is not None:
         from PIL import Image
         img = np.full((*twin.occ.shape, 3), 255, np.uint8)

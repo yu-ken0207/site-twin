@@ -58,11 +58,11 @@ https://github.com/user-attachments/assets/cd868aac-b496-4abd-bed1-088670d8752f
 ## 量一份你已經有的場景
 
 ```bash
-pip install site-twin
-python -m site_twin measure-scene 你的場景.usd 你的來源資料夾 趟A 趟B --picture gap.png
+pip install 'site-twin[rosbag]'
+site-twin compare 你的場景.usd 第一趟.bag 第二趟.bag
 ```
 
-來源資料夾裡要有同一個地方的兩趟真機資料（[輸入資料規格](docs/INPUT_SPEC.zh-TW.md)）；ROS 2 的錄影檔用 `from-rosbag` 轉。你會得到佔據邊界偏差（平均 5 cm 以內、第 95 百分位 15 cm 以內算過）、場景符合規範裡哪些格式條件，還有一張圖標出場景和現場哪裡不一樣。
+給同一個場地的兩個 ROS 2 錄影檔，錄的時候機器人要有在地圖上定位。終端機直接告訴你過了沒，另外產生一份網頁報告（單一 HTML 檔）：佔據邊界偏差（平均 5 cm 以內、第 95 百分位 15 cm 以內算過）和兩趟真機之間的差並列、一張標出場景和現場哪裡不一樣的地圖、差最多的幾個地方；錄影檔有相機的話，每一處都附上拍到它的照片。只有一個錄影檔時，改拿範例辦公室的兩趟真機當基準，結果僅供參考。不用開模擬器。照[輸入資料規格](docs/INPUT_SPEC.zh-TW.md)整理好的資料夾，用 `measure-scene` 量。
 
 ## 建一份場景
 

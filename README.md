@@ -65,14 +65,16 @@ judged from the robot's photos. Rendered in Isaac Sim.
 ## Measure a scene you already have
 
 ```bash
-pip install site-twin
-python -m site_twin measure-scene your_scene.usd your_source RUN_A RUN_B --picture gap.png
+pip install 'site-twin[rosbag]'
+site-twin compare your_scene.usd first_run.bag second_run.bag
 ```
 
-`your_source` is a folder with two real runs of the place ([docs/INPUT_SPEC.md](docs/INPUT_SPEC.md)); a ROS 2
-recording is turned into one with `from-rosbag`. You get the boundary deviation (at most 5 cm in the mean and
-15 cm at the 95th percentile passes), which of the spec's form conditions the scene meets, and a picture of where
-scene and place differ.
+Two ROS 2 recordings of the place, the robot localising on a map as it went. The verdict comes in the terminal and
+a report in one HTML file: the boundary deviation (at most 5 cm in the mean and 15 cm at the 95th percentile
+passes) beside the same between the two runs, a map of where scene and place differ, and the largest differences,
+each on a photo where the bag has a camera. With one recording it is judged beside the office sample's two runs,
+for reference only. No simulator. A folder laid out as [docs/INPUT_SPEC.md](docs/INPUT_SPEC.md) says is measured
+with `measure-scene`.
 
 ## Build a scene
 

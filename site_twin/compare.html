@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>site-twin compare</title>
+<meta name="generator" content="site-twin">
+<style>
+:root {
+  --bg: #ffffff; --ink: #1d1d1f; --soft: #57575c; --faint: #8a8a90; --line: #e3e3e6; --panel: #f6f6f7;
+  --pass: #1a7f37; --pass-bg: #e9f6ec; --fail: #c62828; --fail-bg: #fdecec;
+  --clear: #f1f1f3; --both: #9a9aa2; --missing: #d1242f; --extra: #1764d6; --path: #f0a020; --mark-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111113; --ink: #ececee; --soft: #b0b0b6; --faint: #85858c; --line: #2c2c31; --panel: #1a1a1d;
+    --pass: #4ac26b; --pass-bg: #13261a; --fail: #ff6b6b; --fail-bg: #2c1515;
+    --clear: #1f1f23; --both: #6e6e76; --missing: #ff5a5f; --extra: #5b9dff; --path: #f0b040; --mark-ink: #111113;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 56px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--faint); font-size: .88rem; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { border: 0; background: none; color: var(--soft); font: inherit; padding: 4px 12px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+h1 { font-size: 1.15rem; font-weight: 600; margin: 18px 0 10px; word-break: break-all; }
+.verdict { display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 14px; }
+.verdict.pass { background: var(--pass-bg); } .verdict.fail { background: var(--fail-bg); }
+.badge { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.pass .badge { color: var(--pass); } .fail .badge { color: var(--fail); }
+.verdict p { margin: 0; color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 0; }
+.stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat .k { color: var(--soft); font-size: .86rem; }
+.stat .v { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat .s { color: var(--faint); font-size: .84rem; font-variant-numeric: tabular-nums; }
+h2 { font-size: 1.15rem; margin: 40px 0 12px; }
+.mapbox { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); touch-action: none; }
+canvas { display: block; width: 100%; height: 520px; cursor: grab; }
+canvas.dragging { cursor: grabbing; }
+.zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; color: var(--soft); font-size: .88rem; }
+.legend > span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.detail[hidden] { display: none; }
+.detail img { width: 100%; border-radius: 10px; display: block; }
+.detail .none { color: var(--faint); font-size: .9rem; align-self: center; text-align: center; }
+.detail h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.detail p { margin: 0 0 8px; color: var(--soft); }
+.list { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; color: inherit; font: inherit; }
+.row:last-child { border-bottom: 0; }
+.row:hover, .row[aria-current="true"] { background: var(--panel); }
+.num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--mark-ink); font-size: .82rem; font-weight: 700; }
+.num.missing { background: var(--missing); } .num.extra { background: var(--extra); }
+.row b { font-weight: 600; }
+.row .where { color: var(--faint); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.row .size { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+details { border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; margin-top: 40px; }
+summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details p, details li { color: var(--soft); }
+.empty { margin: 0; padding: 14px; color: var(--soft); }
+.others { color: var(--faint); font-size: .88rem; margin: 10px 2px 0; }
+footer { margin-top: 28px; color: var(--faint); font-size: .84rem; }
+[data-lang="en"] .zh, [data-lang="zh"] .en { display: none; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: 1fr; }
+  canvas { height: 380px; }
+  .detail { grid-template-columns: 1fr; }
+  .verdict { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+</style>
+</head>
+<body data-lang="en">
+<main>
+  <div class="top">
+    <span>site-twin compare</span>
+    <span class="lang" role="group" aria-label="Language"><button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="zh" aria-pressed="false">中文</button></span>
+  </div>
+  <h1 id="scene"></h1>
+  <section id="verdict" class="verdict"></section>
+  <div class="stats" id="stats"></div>
+
+  <h2><span class="en">Where the scene and the place differ</span><span class="zh">場景和現場哪裡不一樣</span></h2>
+  <div class="mapbox">
+    <canvas id="map"></canvas>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit">⤢</button></div>
+  </div>
+  <div class="legend">
+    <span style="--c: var(--both)"><span class="en">found in both</span><span class="zh">兩邊都有</span></span>
+    <span style="--c: var(--missing)"><span class="en">only on the spot: missing in the scene</span><span class="zh">只有現場有：場景缺</span></span>
+    <span style="--c: var(--extra)"><span class="en">only in the scene: not on the spot</span><span class="zh">只有場景有：現場沒有</span></span>
+    <span style="--c: var(--path)"><span class="en">the robot's way</span><span class="zh">機器人走的路</span></span>
+  </div>
+  <div class="detail" id="detail" hidden></div>
+
+  <h2><span class="en">Where it differs most</span><span class="zh">差最多的地方</span></h2>
+  <div class="list" id="list"></div>
+  <p class="others" id="others"></p>
+
+  <details>
+    <summary><span class="en">How this was measured</span><span class="zh">怎麼量的</span></summary>
+    <div class="en">
+      <p>The robot's lidar scans from the first run were cast again in the scene, from the same places and in the same directions. Where each found something is laid on 5 cm cells and the two compared: for every cell one found taken, the distance to the nearest the other found taken, both ways round. The mean and the 95th percentile of those distances are the boundary deviation; the marks are 5 cm and 15 cm.</p>
+      <p>The second run is compared with the first the same way. It says how far two real runs of one route are apart: lidar noise, and whatever was moved between them. A scene is judged beside it.</p>
+    </div>
+    <div class="zh">
+      <p>把第一趟真機的光達掃描，在場景裡從同樣的位置、同樣的方向再掃一次，兩邊找到的東西畫在 5 cm 的格子上互相比：一邊每一個有東西的格子，到另一邊最近有東西的格子有多遠，兩個方向都算。這些距離的平均和第 95 百分位就是邊界偏差，門檻是 5 cm 和 15 cm。</p>
+      <p>第二趟真機用同樣的方法跟第一趟比，代表同一條路線兩趟真機本來就會差多少：光達的雜訊，加上兩趟之間被動過的東西。場景要放在這個數字旁邊看。</p>
+    </div>
+  </details>
+  <footer id="foot"></footer>
+</main>
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const T = {
+  en: { pass: "Pass", fail: "Fail",
+        passSay: (d) => `The robot's lidar finds the scene's boundaries ${d.mean_cm} cm off on average, within the 5 cm mark.`,
+        failSay: (d) => `The robot's lidar finds the scene's boundaries ${d.mean_cm} cm off on average; the mark is 5 cm.`,
+        gap: "Scene against the place", base: "Two real runs", cells: "Cells that differ",
+        avg: "mean", p95: "at the 95th percentile", vs: "two real runs",
+        missing: "Missing in the scene", extra: "In the scene, not on the spot",
+        noPhoto: "No photo of this place in the runs", at: "at", photoOf: "What the robot saw here, the difference outlined",
+        others: (n) => n ? `${n} smaller differences are not listed: no larger than those between the two real runs.` : "",
+        foot: (d) => d.reference ? `Measured on ${d.runs[0]}.` : `Measured on ${d.runs[0]}; two real runs: ${d.runs[0]} and ${d.runs[1]}.`,
+        baseRef: "Two real runs, the office sample's", vsRef: "the office sample's two runs",
+        refNote: "One run only: judged beside the office sample's two runs, for reference. Record a second run of the same route to judge your place beside its own.",
+        none: "No difference larger than between two real runs.",
+        noneFail: "No single difference is larger than between two real runs: many small ones over the whole place add up. The map shows where they lie." },
+  zh: { pass: "通過", fail: "不通過",
+        passSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，在 5 cm 的門檻內。`,
+        failSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，超過 5 cm 的門檻。`,
+        gap: "場景對現場", base: "兩趟真機之間", cells: "不同的格子",
+        avg: "平均", p95: "第 95 百分位", vs: "兩趟真機",
+        missing: "場景缺了", extra: "場景多了",
+        noPhoto: "錄影裡沒有拍到這裡的照片", at: "位置", photoOf: "機器人在這裡看到的，框起來的是差異",
+        others: (n) => n ? `另外 ${n} 處小差異沒有列出：都不比兩趟真機之間的差異大。` : "",
+        foot: (d) => d.reference ? `量的是 ${d.runs[0]}。` : `量的是 ${d.runs[0]}；兩趟真機：${d.runs[0]} 和 ${d.runs[1]}。`,
+        baseRef: "兩趟真機（範例辦公室的）", vsRef: "範例辦公室兩趟真機",
+        refNote: "只有一趟：先拿範例辦公室的兩趟真機當基準，結果僅供參考。同一條路線再錄一趟，才能用你場地自己的基準判斷。",
+        none: "沒有比兩趟真機之間差異更大的地方。",
+        noneFail: "沒有哪一處比兩趟真機之間的差異大，是整個場地很多小差異加起來超過門檻。地圖上可以看到分布在哪裡。" } };
+let lang = "en", picked = 0;
+const ok = D.passed;
+const size = (d) => `${d.w.toFixed(2)} × ${d.h.toFixed(2)} m`;
+
+function text() {
+  const t = T[lang];
+  $("scene").textContent = D.scene;
+  $("verdict").className = "verdict " + (ok ? "pass" : "fail");
+  $("verdict").innerHTML = `<span class="badge">${ok ? "✓ " + t.pass : "✕ " + t.fail}</span><p>${(ok ? t.passSay : t.failSay)(D.deviation)}${D.reference ? `<br><small>${t.refNote}</small>` : ""}</p>`;
+  $("stats").innerHTML = [
+    [t.gap, `${D.deviation.mean_cm} cm`, `${D.deviation.p95_cm} cm ${t.p95}`],
+    [D.reference ? t.baseRef : t.base, `${D.baseline.deviation.mean_cm} cm`, `${D.baseline.deviation.p95_cm} cm ${t.p95}`],
+    [t.cells, `${(D.share * 100).toFixed(2)}%`, `${(D.baseline.share * 100).toFixed(2)}% ${D.reference ? t.vsRef : t.vs}`]]
+    .map(([k, v, s]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("list").innerHTML = D.diffs.length ? "" : `<p class="empty">${ok ? t.none : t.noneFail}</p>`;
+  if (D.diffs.length) $("list").innerHTML = D.diffs.map((d, i) =>
+    `<button class="row" type="button" data-i="${i}" aria-current="${i === picked}"><span class="num ${d.kind}">${i + 1}</span>` +
+    `<span><b>${d.kind === "missing" ? t.missing : t.extra}</b><br><span class="where">${t.at} (${d.x}, ${d.y}) m</span></span>` +
+    `<span class="size">${size(d)}</span></button>`).join("");
+  $("list").querySelectorAll(".row").forEach((r) => r.addEventListener("click", () => pick(+r.dataset.i, true)));
+  showDetail();
+  $("others").textContent = T[lang].others(D.others);
+  $("foot").textContent = T[lang].foot(D);
+  document.body.dataset.lang = lang;
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === lang));
+}
+
+function showDetail() {
+  const d = D.diffs[picked], t = T[lang];
+  if (!d) { $("detail").hidden = true; return; }
+  $("detail").hidden = false;
+  $("detail").innerHTML = (d.photo ? `<img src="${d.photo}" alt="${t.photoOf}">` : `<div class="none">${t.noPhoto}</div>`) +
+    `<div><h3><span class="num ${d.kind}" style="display:inline-grid;margin-right:8px">${picked + 1}</span>${d.kind === "missing" ? t.missing : t.extra}</h3>` +
+    `<p>${size(d)}　${t.at} (${d.x}, ${d.y}) m</p>${d.photo ? `<p>${t.photoOf}</p>` : ""}</div>`;
+}
+
+// the map: cells drawn once into an offscreen picture, then shown scaled and moved
+const cv = $("map"), ctx = cv.getContext("2d");
+const codes = Uint8Array.from(atob(D.grid), (c) => c.charCodeAt(0));
+const off = document.createElement("canvas");
+off.width = D.grid_w; off.height = D.grid_h;
+function paintCells() {
+  const css = getComputedStyle(document.documentElement);
+  const rgb = (v) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = css.getPropertyValue(v).trim(); c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+  const col = [null, rgb("--clear"), rgb("--both"), rgb("--extra"), rgb("--missing")];
+  const img = off.getContext("2d").createImageData(D.grid_w, D.grid_h);
+  for (let k = 0; k < codes.length; k++) {
+    const c = col[codes[k]];
+    if (!c) continue;
+    img.data.set([c[0], c[1], c[2], 255], k * 4);
+  }
+  off.getContext("2d").putImageData(img, 0, 0);
+}
+let view = { s: 1, x: 0, y: 0 };
+const toPx = (x, y) => [((x - D.box[0]) / D.cell) * view.s + view.x, ((D.box[3] - y) / D.cell) * view.s + view.y];
+function fit() {
+  const r = cv.getBoundingClientRect();
+  const s = Math.min(r.width / D.grid_w, r.height / D.grid_h) * 0.96;
+  view = { s, x: (r.width - D.grid_w * s) / 2, y: (r.height - D.grid_h * s) / 2 };
+  draw();
+}
+function draw() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, r.width, r.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, view.x, view.y, D.grid_w * view.s, D.grid_h * view.s);
+  const css = getComputedStyle(document.documentElement);
+  ctx.strokeStyle = css.getPropertyValue("--path"); ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); D.path.forEach(([x, y], i) => { const [px, py] = toPx(x, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke();
+  ctx.setLineDash([]);
+  const pd = D.diffs[picked];
+  if (pd) {  // the picked one boxed
+    const [ax, ay] = toPx(pd.x0 - 0.1, pd.y0 + pd.h + 0.1), [bx, by] = toPx(pd.x0 + pd.w + 0.1, pd.y0 - 0.1);
+    ctx.lineWidth = 2; ctx.strokeStyle = css.getPropertyValue(pd.kind === "missing" ? "--missing" : "--extra");
+    ctx.strokeRect(ax, ay, bx - ax, by - ay);
+  }
+  D.diffs.forEach((d, i) => {
+    const [px, py] = toPx(d.x, d.y);
+    const rad = i === picked ? 15 : 12;
+    ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fillStyle = css.getPropertyValue(d.kind === "missing" ? "--missing" : "--extra"); ctx.fill();
+    ctx.lineWidth = i === picked ? 3 : 2; ctx.strokeStyle = css.getPropertyValue("--bg"); ctx.stroke();
+    ctx.fillStyle = css.getPropertyValue("--mark-ink"); ctx.font = "700 12px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), px, py + 0.5);
+  });
+}
+function zoomAt(f, cx, cy) { view.x = cx - (cx - view.x) * f; view.y = cy - (cy - view.y) * f; view.s *= f; draw(); }
+function pick(i, go) {
+  picked = i; text();
+  if (go) {
+    const d = D.diffs[i], r = cv.getBoundingClientRect();
+    const span = Math.max(d.w, d.h, 1.5) + 1.0;  // the difference with a metre round it
+    const s = Math.min(r.width, r.height) / (span / D.cell);
+    view.s = s;
+    const [px, py] = [((d.x0 + d.w / 2 - D.box[0]) / D.cell) * s, ((D.box[3] - d.y0 - d.h / 2) / D.cell) * s];
+    view.x = r.width / 2 - px; view.y = r.height / 2 - py;
+    draw();
+    cv.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else draw();
+}
+cv.addEventListener("wheel", (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let drag = null, moved = false;
+cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; moved = false; cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); });
+cv.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 4) moved = true; view.x = drag.vx + dx; view.y = drag.vy + dy; draw(); });
+cv.addEventListener("pointerup", (e) => {
+  cv.classList.remove("dragging");
+  if (drag && !moved) {
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const hit = D.diffs.findIndex((d) => { const [px, py] = toPx(d.x, d.y); return Math.hypot(px - mx, py - my) < 16; });
+    if (hit >= 0) pick(hit, false);
+  }
+  drag = null;
+});
+$("zin").onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(1.4, r.width / 2, r.height / 2); };
+$("zout").onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(1 / 1.4, r.width / 2, r.height / 2); };
+$("zfit").onclick = fit;
+document.querySelectorAll(".lang button").forEach((b) => b.onclick = () => { lang = b.dataset.set; text(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paintCells(); draw(); });
+let lastW = cv.getBoundingClientRect().width;
+window.addEventListener("resize", () => { const w = cv.getBoundingClientRect().width; if (w !== lastW) { lastW = w; fit(); } });
+paintCells(); text(); fit();
+</script>
+</body>
+</html>

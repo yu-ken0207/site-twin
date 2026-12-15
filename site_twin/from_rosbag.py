@@ -136,7 +136,7 @@ def _points(msg) -> np.ndarray:
     return pts[np.isfinite(pts).all(axis=1)].astype(np.float32)
 
 
-def write(bag: Path, out: Path, map_yaml: Path, body: tuple[float, ...], name: str, run: str = "run1", scan: str | None = None,
+def write(bag: Path, out: Path, map_yaml: Path | None, body: tuple[float, ...], name: str, run: str = "run1", scan: str | None = None,
           points: str | None = None, image: str | None = None, camera_info: str | None = None, fixed: str = "map",
           base: str = "base_link", depth: str | None = None, depth_info: str | None = None, nearest: float | None = None) -> dict:
     try:
@@ -265,17 +265,22 @@ def write(bag: Path, out: Path, map_yaml: Path, body: tuple[float, ...], name: s
                                     "D": [float(v) for v in di.d], "R": at_depth[:3, :3].round(6).tolist(),
                                     "t": [float(v) for v in at_depth[:3, 3]]}
 
-    meta = yaml.safe_load(map_yaml.read_text(encoding="utf-8"))
-    drawn = np.array(Image.open(map_yaml.parent / meta["image"]).convert("L"), float)
-    occ = drawn / 255 if meta.get("negate") else (255 - drawn) / 255
-    pgm = np.full(drawn.shape, 205, np.uint8)
-    pgm[occ > meta.get("occupied_thresh", 0.65)] = 0
-    pgm[occ < meta.get("free_thresh", 0.25)] = 254
-    (out / "map").mkdir(parents=True, exist_ok=True)
-    Image.fromarray(pgm).save(out / "map" / "map.pgm")
-    (out / "map" / "map.yaml").write_text(yaml.safe_dump(
-        {"image": "map.pgm", "mode": "trinary", "resolution": float(meta["resolution"]), "origin": [float(v) for v in meta["origin"]],
-         "negate": 0, "occupied_thresh": 0.65, "free_thresh": 0.25}), encoding="utf-8")
+    if map_yaml is not None:
+        meta = yaml.safe_load(map_yaml.read_text(encoding="utf-8"))
+        drawn = np.array(Image.open(map_yaml.parent / meta["image"]).convert("L"), float)
+        occ = drawn / 255 if meta.get("negate") else (255 - drawn) / 255
+        pgm = np.full(drawn.shape, 205, np.uint8)
+        pgm[occ > meta.get("occupied_thresh", 0.65)] = 0
+        pgm[occ < meta.get("free_thresh", 0.25)] = 254
+        resolution, origin = float(meta["resolution"]), [float(v) for v in meta["origin"]]
+    else:
+        pgm, resolution, origin = _map_in(bag)
+    if pgm is not None:
+        (out / "map").mkdir(parents=True, exist_ok=True)
+        Image.fromarray(pgm).save(out / "map" / "map.pgm")
+        (out / "map" / "map.yaml").write_text(yaml.safe_dump(
+            {"image": "map.pgm", "mode": "trinary", "resolution": resolution, "origin": origin,
+             "negate": 0, "occupied_thresh": 0.65, "free_thresh": 0.25}), encoding="utf-8")
     (out / "site.yaml").write_text(yaml.safe_dump(
         {"name": name, "robot": {"body": [float(v) for v in body], "lidar_height": round(float(mounted[2, 3]), 4)},
          "start": [round(float(v), 4) for v in poses[0][1:]], "sensors": sensors,
@@ -283,6 +288,25 @@ def write(bag: Path, out: Path, map_yaml: Path, body: tuple[float, ...], name: s
     return {"source": str(out), "run": run, "poses": len(poses), "scans": len(t_scan), "photos": shots, "depth_frames": deep,
             "seconds": round(t1 - t0, 1),
             "lidar": lidar.topic, "camera": cam.topic if cam is not None else None}
+
+
+def _map_in(bag: Path):
+    """The last map a bag holds (nav_msgs/OccupancyGrid, as a map server or a SLAM publishes it) as a Nav2 picture,
+    its resolution and origin; None for each when it holds none. Only a measure needs no map."""
+    from rosbags.highlevel import AnyReader
+    with AnyReader([bag]) as reader:
+        grids = [c for c in reader.connections if c.msgtype == "nav_msgs/msg/OccupancyGrid"]
+        last = None
+        for c, _, raw in reader.messages(grids) if grids else ():  # asked for none, the reader gives every message
+            last = reader.deserialize(raw, c.msgtype)
+    if last is None:
+        return None, None, None
+    cells = np.array(last.data, np.int16).reshape(last.info.height, last.info.width)
+    pgm = np.full(cells.shape, 205, np.uint8)
+    pgm[cells >= 65], pgm[(cells >= 0) & (cells < 25)] = 0, 254
+    o = last.info.origin
+    yaw = math.atan2(2 * (o.orientation.w * o.orientation.z), 1 - 2 * o.orientation.z ** 2)
+    return np.flipud(pgm), float(last.info.resolution), [float(o.position.x), float(o.position.y), round(yaw, 6)]
 
 
 def _jpeg(img: Image.Image) -> bytes:

@@ -12,6 +12,11 @@ ALL IN ONE
 
       The sample site fetched and built.
 
+  site-twin compare SCENE.usd BAG_A [BAG_B] [--out DIR] [--body X0,X1,Y0,Y1] [--placed X,Y,YAW | none]
+
+      A scene against one or two ROS 2 recordings of the place, in one go (compare.py): the verdict in the
+      terminal, a report in one HTML file (DIR/report.html). With one recording, judged for reference only.
+
   python -m site_twin measure-scene SCENE.usd SOURCE RUN OTHER_RUN [--area X0,Y0,X1,Y1] [--placed X,Y,YAW | --placed fit] [--picture PNG]
 
       A scene made by any means measured as a site's twin is: what it says of itself and its lidar gap
@@ -278,7 +283,20 @@ def check(site: Path, scene_name: str) -> dict:
     return manifest
 
 
+def _joined(argv: list[str]) -> list[str]:
+    """--body -0.3,0.3,... as --body=-0.3,0.3,...: a value starting with a minus sign is otherwise taken for an option."""
+    out, it = [], iter(argv)
+    for a in it:
+        if a in ("--body", "--placed", "--area", "--kept-apart", "--stops"):
+            nxt = next(it, None)
+            out.append(a if nxt is None else f"{a}={nxt}")
+        else:
+            out.append(a)
+    return out
+
+
 def main() -> None:
+    sys.argv[1:] = _joined(sys.argv[1:])
     ap = argparse.ArgumentParser(prog="site_twin", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     fp = sub.add_parser("from-phone")
@@ -298,7 +316,7 @@ def main() -> None:
     rb = sub.add_parser("from-rosbag")  # any robot's ROS 2 recording made a source (from_rosbag.py)
     rb.add_argument("bag", type=Path)
     rb.add_argument("source", type=Path)
-    rb.add_argument("--map", type=Path, required=True, help="the Nav2 map (its yaml) the robot was localised on")
+    rb.add_argument("--map", type=Path, help="the Nav2 map (its yaml) the robot was localised on; without it, the one the bag holds (nav_msgs/OccupancyGrid), if any")
     rb.add_argument("--body", required=True, help="the robot's box in its own frame, x0,x1,y0,y1 in metres")
     rb.add_argument("--name")
     rb.add_argument("--run", default="run1")
@@ -368,6 +386,17 @@ def main() -> None:
     q.add_argument("other_run")
     q.add_argument("--area", help="x0,y0,x1,y1 in metres: only the cells within are compared")
     q.add_argument("--scene", help="measure this scene of the site (the structure with its pieces) instead of the structure alone")
+    cp = sub.add_parser("compare")  # a scene against one or two recordings of the place: a verdict and a report
+    cp.add_argument("scene", type=Path)
+    cp.add_argument("bags", type=Path, nargs="+", help="one or two ROS 2 recordings of the place: the second says how far two real runs are apart")
+    cp.add_argument("--out", type=Path, default=Path("compare_out"))
+    cp.add_argument("--map", type=Path, help="the Nav2 map the robot was localised on, if the bags do not hold it (only kept beside the runs)")
+    cp.add_argument("--body", help="x0,x1,y0,y1: the robot's box in its own frame, metres; what the lidar finds within it is left out")
+    cp.add_argument("--scan")
+    cp.add_argument("--points")
+    cp.add_argument("--image")
+    cp.add_argument("--camera-info")
+    cp.add_argument("--placed", help="x,y,yaw: where the scene's origin stands on the robot's map; none: as it is; by default found by laying it on what the lidar found")
     ms2 = sub.add_parser("measure-scene")  # a scene made by other means: any USD, against a source's real runs
     ms2.add_argument("scene", type=Path)
     ms2.add_argument("source", type=Path)
@@ -552,6 +581,13 @@ def main() -> None:
     if a.cmd == "lidar":
         area = tuple(float(v) for v in a.area.split(",")) if a.area else None
         print(json.dumps(lidar_gap(a.site, a.held_out, Source(a.source), a.run, a.other_run, area, a.scene), ensure_ascii=False))
+        return
+    if a.cmd == "compare":
+        from . import compare
+        placed = None if a.placed is None else "none" if a.placed == "none" else tuple(float(v) for v in a.placed.split(","))
+        got = compare.compare(a.scene, a.bags, a.out, a.map, tuple(float(v) for v in a.body.split(",")) if a.body else None,
+                              a.scan, a.points, a.image, a.camera_info, placed, lambda line: print(line, file=sys.stderr))
+        print(compare.verdict(got))
         return
     if a.cmd == "measure-scene":
         from . import any_scene

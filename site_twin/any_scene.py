@@ -91,7 +91,7 @@ def placed_by_fit(usd: Path, src: Source, run: str) -> dict:
     found = (np.argwhere(occ) + (box[0], box[1]) + 0.5) * cells.CELL
     if len(found) < 50:
         raise SystemExit(f"the run {run} found too little standing to lay a scene by ({len(found)} cells)")
-    got = place.fit(found, pgm, fine, (float(lo[0] * fine), float(lo[1] * fine)))  # the map's frame into the scene's
+    got = place.fit(found, pgm, fine, (float(lo[0] * fine), float(lo[1] * fine)), as_they_are=True)  # the map's frame into the scene's
     back = -got["yaw"]  # and the scene's into the map's: q = R p + t gives p = R' (q - t)
     c, sn = math.cos(back), math.sin(back)
     return {"placed": [round(-(c * got["x"] - sn * got["y"]), 4), round(-(sn * got["x"] + c * got["y"]), 4), round(math.remainder(back, math.tau), 5)],
