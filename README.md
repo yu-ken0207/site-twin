@@ -10,9 +10,28 @@
 <p align="center"><img src="docs/media/hero.webp" width="100%" alt="The robot's camera turning on the spot in an office, beside the scene site-twin built of it, seen from the same place and heading"></p>
 <p align="center"><sub>Left: the robot's own camera, turning on the spot in an office. Right: the scene site-twin built of that office, seen from the same place and heading. Sped up 2.2 times; the view through the windows is blurred.</sub></p>
 
-**When is a simulation scene of a real place good enough to test a robot in?**
+**Measure how far your simulation scene is from the real place, in centimetres.**
+Give it your scene and two recordings from your robot. It tells you whether the scene is close enough to test the
+robot in, and shows where it is not.
 
-site-twin is an answer in three parts:
+```bash
+pip install 'site-twin[rosbag]'
+site-twin compare your_scene.usd first_run.bag second_run.bag
+```
+
+The recordings are ROS 2 bags of the robot going round the place, best made while it localises on a map. The verdict
+comes in the terminal and a report in one HTML file: the boundary deviation (at most 5 cm in the mean and 15 cm at
+the 95th percentile passes) beside the same between the two runs, a map of where scene and place differ, and the
+largest differences, each on a photo where the bag has a camera. With one recording it is judged beside the office
+sample's two runs, for reference only. Recordings made without localising on a map are taken where the wheels said
+the robot went, and judged only if each run, coming back past where it had been, finds the walls where it found them
+before (otherwise the verdict is CANNOT TELL). No simulator. A folder laid out as
+[docs/INPUT_SPEC.md](docs/INPUT_SPEC.md) says is measured with `measure-scene`.
+
+## What is behind the number
+
+It answers one question: **when is a simulation scene of a real place good enough to test a robot in?** In three
+parts:
 
 1. **A spec** — the [Site Scene Spec](docs/SITE_SCENE_SPEC.md): conditions a scene of a real place has to meet,
    each checked by a program, in grades that say what the scene may be used for.
@@ -23,7 +42,7 @@ site-twin is an answer in three parts:
 3. **A reference implementation** — a program that builds a scene meeting the spec from what a robot (or a phone)
    captured, so the spec is known to be reachable, and a real office built with it as public sample data.
 
-You can use the measure on a scene you built by other means. You do not have to build with site-twin.
+No scene yet? site-twin builds one from what a robot or a phone captured: see [Build a scene](#build-a-scene).
 
 > Status: draft 0.1, one real site (an office) with one real robot, and one simulated garage with another. See [what is not shown yet](#what-is-not-shown-yet).
 
@@ -61,22 +80,6 @@ the robot's size, with what the real robot saw at each stop in the corner. It re
 
 43 pieces of furniture, each an asset of its own with a collider, a label and a mass; walls, glass walls and doors
 judged from the robot's photos. Rendered in Isaac Sim.
-
-## Measure a scene you already have
-
-```bash
-pip install 'site-twin[rosbag]'
-site-twin compare your_scene.usd first_run.bag second_run.bag
-```
-
-Two ROS 2 recordings of the place, the robot localising on a map as it went. The verdict comes in the terminal and
-a report in one HTML file: the boundary deviation (at most 5 cm in the mean and 15 cm at the 95th percentile
-passes) beside the same between the two runs, a map of where scene and place differ, and the largest differences,
-each on a photo where the bag has a camera. With one recording it is judged beside the office sample's two runs,
-for reference only. Recordings made without localising on a map are taken where the wheels said the robot went,
-and judged only if each run, coming back past where it had been, finds the walls where it found them before
-(otherwise the verdict is CANNOT TELL). No simulator. A folder laid out as [docs/INPUT_SPEC.md](docs/INPUT_SPEC.md) says is measured
-with `measure-scene`.
 
 ## Build a scene
 
