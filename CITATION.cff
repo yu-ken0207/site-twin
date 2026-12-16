@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/yu-ken0207/site-twin"
 url: "https://yu-ken0207.github.io/site-twin/"
 license: Apache-2.0
-version: "0.3.0"
-date-released: "2026-12-04"
+version: "0.4.0"
+date-released: "2026-12-16"
 keywords:
   - digital twin
   - robotics

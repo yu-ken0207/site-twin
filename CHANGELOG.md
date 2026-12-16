@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-16)
 
 - **`site-twin compare`**: a scene against one or two ROS 2 recordings of the place, in one command. The verdict in
   the terminal; a report in one HTML file, in English and Chinese, with a map of where scene and place differ, the
