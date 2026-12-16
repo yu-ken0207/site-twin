@@ -19,6 +19,9 @@ pip install 'site-twin[rosbag]'
 site-twin compare your_scene.usd first_run.bag second_run.bag
 ```
 
+<p align="center"><img src="docs/media/compare_en.jpg" width="80%" alt="The report compare writes for the office sample: Pass at 4.7 cm, beside 1.31 cm between two real runs, and a map of where scene and place differ"></p>
+<p align="center"><sub>The report for the office sample: it passes at 4.7 cm, and the one difference larger than between two real runs is marked on the map.</sub></p>
+
 The recordings are ROS 2 bags of the robot going round the place, best made while it localises on a map. The verdict
 comes in the terminal and a report in one HTML file: the boundary deviation (at most 5 cm in the mean and 15 cm at
 the 95th percentile passes) beside the same between the two runs, a map of where scene and place differ, and the
