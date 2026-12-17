@@ -211,6 +211,42 @@ deviation is 4.70 cm and 14.1 cm (4.66 cm and 14.1 cm before). The cells that di
 1.40% to 1.68%: the leg cells left out were chairs' feet, which the lidar sees, and a chair's base is made by its
 class below the lidar's height. A base the lidar would see as it sees a real one is not made yet.
 
+## 10. The same place four weeks later
+
+`from-cockpit`, then `measure-scene` (with `--area` for the meeting room alone). The office scene with its chairs on
+their feet (section 9), against three patrols driven on 17 Dec 2026, 27 days after the runs it was built from. The
+route was made for this: in at the meeting room's west door, along its south side to the windows and back. It was
+daytime, with people at work. These runs are not in the sample.
+
+Runs 1 and 2 found the place as it was. For run 3 a cardboard box (about 50 cm) and a chair with a chrome five-star
+base were put in the meeting room, about half a metre from where the robot drives.
+
+| | Boundary deviation, mean | 95th percentile | Cells that differ |
+|---|---|---|---|
+| The morning after the build (section 9) | 4.70 cm | 14.1 cm | 1.68% |
+| Run 2, the place as it was | 5.24 cm | 14.1 cm | 2.70% |
+| Run 3, box and chair put in | 6.14 cm | 22.4 cm | 6.67% |
+| Run 1 against run 2 (the yardstick) | 1.83 cm | 7.1 cm | 1.42% |
+| Meeting room alone, run 2 | 4.94 cm | 14.1 cm | 3.29% |
+| Meeting room alone, run 3 | 6.48 cm | 29.2 cm | 10.15% |
+
+- The deviation rises in the order the place moved away from the scene: just built, four weeks on, two things
+  more. The mark (5 cm and 15 cm) falls between the first and the second. Four weeks of chairs moved about is just
+  over (5.24 cm); the meeting room alone still passes (4.94 cm). The two things are well over, most at the 95th
+  percentile (22.4 cm).
+- The yardstick of the day, 1.83 cm and 7.1 cm, is wider than the 1.31 cm and 5.0 cm of the November runs, which
+  were driven at night and early in the morning. It is still well inside the mark.
+- Both things stand out on the map: the cells only the place has rise from 84 to 395. The recorder's own change
+  finder, comparing run 3 with run 2, found them as two new things of 0.75 m and 0.8 m where they were put.
+- The chrome base was seen plainly from half a metre: 91 cells of 5 cm in that change finder, more than the box
+  (84). So the few cells of 23 Nov ([FIDELITY_FRAMEWORK.md](FIDELITY_FRAMEWORK.md), section 5) are not down to the
+  chrome. Whether they are down to the robot being 25 cm from the base, or to how the base stood, is not tested.
+- Run 1 is 5.44 cm and 15.0 cm. Between runs 1 and 2 chairs at the room's east end were moved (the robot was held
+  up by one of them in run 1), and in run 1 a person sat by the way out from the dock.
+- `measure-scene` takes whatever second run it is given as the yardstick. Run 3 measured with run 2 as the second
+  run gives 2.91 cm, with the box and chair in it. A yardstick is two runs of one state; choosing them is left to
+  whoever measures.
+
 ## What none of this shows
 
 - That a scene meeting Scene Fidelity gives the same navigation results as the place.

@@ -231,8 +231,12 @@ The two real patrols that did not get there were both stopped by things that mov
 
 So these two are not the scene built wrong but the place in another state (a door, a chair): scene drift, and of
 the kind sensor-level fidelity cannot measure, since a planar lidar 10 cm up does not see glass and gets a few
-cells off a chrome base. The task level does measure it. It also shows that Sensor Model Fidelity (how the lidar
-meets glass and shiny metal) is no extra.
+cells off a chair's base standing this near. The task level does measure it. It also shows that Sensor Model
+Fidelity (how the lidar meets glass) is no extra.
+
+On 17 Dec 2026 a chair with the same chrome base, put half a metre from the route, was seen plainly by the lidar
+([EVIDENCE.md](EVIDENCE.md), section 10). So the 5 cells of 23 Nov are not down to the chrome; whether to the base
+standing so near, or to the way its feet pointed, is not tested.
 
 Where the scene and the place are driven differently, it is the two sides' navigation software:
 
@@ -439,6 +443,17 @@ A command, `drift`; what it finds is kept in the manifest and shown in the repor
 
 Three days later the mean is already over the 5 cm mark. So a scene is accepted against a run of the state it was
 built in; against a run of days later, the place's own changes are counted as the scene's faults.
+
+Measured again on 17 Dec 2026, the scene with its chairs on their feet (4.70 cm the morning after), against a
+yardstick of two runs of that day along one route (1.83 cm, 7.1 cm):
+
+| | Boundary deviation, mean | 95th percentile | Discrepancy |
+|---|---|---|---|
+| 27 days after, the place as it was | 5.24 cm | 14.1 cm | 2.70% |
+| The same day, a box and a chair put by the route | 6.14 cm | 22.4 cm | 6.67% |
+
+The figures fall in the order the place moved away from the scene: just built, four weeks on, two things more. The
+mark falls between the first and the second. More in [EVIDENCE.md](EVIDENCE.md), section 10.
 
 ## 5.3 Appearance fidelity (figures already had, measured 11 Nov 2026)
 
