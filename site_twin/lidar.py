@@ -362,7 +362,7 @@ def report(usd: Path, src: Source, replayed: str, other: str, area: tuple[float,
            picture: Path | None = None, placed: tuple[float, float, float] | None = None) -> dict:
     """The scene USD against the real run REPLAYED, measured against how far REPLAYED and OTHER (two real runs of
     SRC) are from each other. AREA: only the cells within x0, y0, x1, y1 are compared. PICTURE: where the three
-    stand, drawn (grey both, red the scene only, blue the real robot only)."""
+    stand, drawn as compare's report draws them (grey both, red the real robot only, blue the scene only)."""
     L = laid(usd, src, replayed, other, area, placed)
     snap, near, twin, got, yard = L["snap"], L["near"], L["twin"], L["got"], L["yard"]
     if picture is not None:
@@ -370,7 +370,7 @@ def report(usd: Path, src: Source, replayed: str, other: str, area: tuple[float,
         img = np.full((*twin.occ.shape, 3), 255, np.uint8)
         img[twin.occ | snap[replayed].occ] = (215, 215, 225)
         img[twin.occ & snap[replayed].occ] = (150, 150, 150)
-        img[got["only_first"]], img[got["only_second"]] = (220, 30, 30), (30, 80, 220)
+        img[got["only_first"]], img[got["only_second"]] = (23, 100, 214), (209, 36, 47)  # compare.html's --extra, --missing
         picture.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(np.flipud(img.transpose(1, 0, 2))).resize((img.shape[0] * 2, img.shape[1] * 2), Image.NEAREST).save(picture)
     return {"yardstick": {"runs": [replayed, other], "share": yard["share"], "occupied": yard["occupied"],

@@ -274,7 +274,7 @@ It reports three things:
   collider, every mesh is taken to stand.
 - **Scene Fidelity**: how far the boundaries a robot's lidar would find in the scene along run A are from those it
   found, beside the same between runs A and B. At most 5 cm in the mean and 15 cm at the 95th percentile passes.
-  In `gap.png` grey is in both, red in the scene only, blue in the place only.
+  In `gap.png` grey is in both, red in the place only, blue in the scene only (as in compare's report).
 
 Mind:
 
