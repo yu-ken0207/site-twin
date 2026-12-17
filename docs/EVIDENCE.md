@@ -239,8 +239,8 @@ base were put in the meeting room, about half a metre from where the robot drive
 - Both things stand out on the map: the cells only the place has rise from 84 to 395. The recorder's own change
   finder, comparing run 3 with run 2, found them as two new things of 0.75 m and 0.8 m where they were put.
 - The chrome base was seen plainly from half a metre: 91 cells of 5 cm in that change finder, more than the box
-  (84). So the few cells of 23 Nov ([FIDELITY_FRAMEWORK.md](FIDELITY_FRAMEWORK.md), section 5) are not down to the
-  chrome. Whether they are down to the robot being 25 cm from the base, or to how the base stood, is not tested.
+  (84). So chrome is not always missed. The few cells of 23 Nov ([FIDELITY_FRAMEWORK.md](FIDELITY_FRAMEWORK.md),
+  section 5) may be down to the robot being 25 cm from the base, or to how the base stood, which is not tested.
 - Run 1 is 5.44 cm and 15.0 cm. Between runs 1 and 2 chairs at the room's east end were moved (the robot was held
   up by one of them in run 1), and in run 1 a person sat by the way out from the dock.
 - `measure-scene` takes whatever second run it is given as the yardstick. Run 3 measured with run 2 as the second

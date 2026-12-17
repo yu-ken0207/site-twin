@@ -223,20 +223,22 @@ before they were looked at.
 The two real patrols that did not get there were both stopped by things that move, which the lidar hardly sees:
 
 - **The evening of 24 Nov**: the robot stopped in the aisle outside the meeting room and did not go in. The photo
-  shows the glass door straight ahead, shut or ajar. That run's lidar found nothing more at the doorway (glass is
-  not scanned).
+  shows the glass door straight ahead, shut or ajar. That run's lidar found nothing more at the doorway (the glass
+  door was not scanned).
 - **The evening of 23 Nov**: the robot got to 25 cm from the stop and was stuck. The photo shows, very near and
   straight ahead, the chrome five-star base of a chair that had been moved beside the stop. The lidar found 5 cells
   more there.
 
-So these two are not the scene built wrong but the place in another state (a door, a chair): scene drift, and of
-the kind sensor-level fidelity cannot measure, since a planar lidar 10 cm up does not see glass and gets a few
-cells off a chair's base standing this near. The task level does measure it. It also shows that Sensor Model
-Fidelity (how the lidar meets glass) is no extra.
+So these two are not the scene built wrong but the place in another state (a door, a chair): scene drift, and
+sensor-level fidelity missed both: a planar lidar 10 cm up did not scan that glass door, and got a few cells off a
+chair's base standing this near. The task level does measure it. Glass and chrome are not always missed: the
+office's glass walls are mostly scanned (section 5.4; they have a frame at the foot), so whether they are depends
+on distance, angle and whether there is a frame. It also shows that Sensor Model Fidelity (how the lidar meets
+glass and shiny metal) is no extra.
 
 On 17 Dec 2026 a chair with the same chrome base, put half a metre from the route, was seen plainly by the lidar
-([EVIDENCE.md](EVIDENCE.md), section 10). So the 5 cells of 23 Nov are not down to the chrome; whether to the base
-standing so near, or to the way its feet pointed, is not tested.
+([EVIDENCE.md](EVIDENCE.md), section 10). So chrome is not always missed; the 5 cells of 23 Nov may be down to the
+base standing so near, or to the way its feet pointed, which is not tested.
 
 Where the scene and the place are driven differently, it is the two sides' navigation software:
 
