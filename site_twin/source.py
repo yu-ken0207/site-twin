@@ -25,6 +25,11 @@ KACHAKA_LIDAR_M = 0.10  # how high its lidar looks
 # from 0.1 to 10 m; amr-cockpit counts a scan of it every half second (recording.SCAN_S)
 KACHAKA_LIDAR = {"mount": [0.156, 0.0, KACHAKA_LIDAR_M, 0.0, 0.0, 0.0], "sees": [math.radians(-110.85), math.radians(128.51)],
                  "step": math.radians(0.935), "range": [0.1, 10.0], "every": 0.5}
+# its cameras' calibration and mounting, as the office's robot gave them (Nov 2026); another unit's differs a little
+KACHAKA_CAMERAS = {
+    "front": {"width": 1280, "height": 720, "K": [509.36894408117126, 0.0, 651.0712637699171, 0.0, 504.4181193556055, 383.02808672911146, 0.0, 0.0, 1.0], "D": [-0.27418008467610777, 0.10055318716541471, 0.0008283887127056775, -0.0004869802352620679, -0.019560342034032712], "z": 0.0749, "pitch": 0.03700098014227979, "roll": 0.008377580409572781},
+    "back": {"width": 1280, "height": 720, "K": [506.4583341749715, 0.0, 648.1605901218244, 0.0, 501.1783928100739, 356.4924636430213, 0.0, 0.0, 1.0], "D": [-0.28682066529645234, 0.10844849755577857, 0.00040901786104645383, 0.0006751399363320687, -0.02182267770859915], "z": 0.07, "pitch": 0.0, "roll": 0.0},
+}
 
 
 @dataclass

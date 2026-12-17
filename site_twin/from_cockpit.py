@@ -47,6 +47,17 @@ def cameras(cockpit: str) -> dict:
     return out
 
 
+def chosen_cameras(given: str | None, said=print) -> dict:
+    """The cameras for --cameras GIVEN: a cockpit's address to ask, a cameras.json kept earlier or, not given, the
+    Kachaka's. Without a camera's calibration no photo can be placed: compare's report would show none."""
+    if not given:
+        said("cameras: the Kachaka's calibration (another unit's differs a little; --cameras asks this robot's cockpit for its own)")
+        return {k: dict(v) for k, v in source.KACHAKA_CAMERAS.items()}
+    if Path(given).is_file():
+        return json.loads(Path(given).read_text(encoding="utf-8"))
+    return cameras(given)
+
+
 def run(archive: MapArchive, run_dir: Path, out: Path, depth: str = "cloud") -> dict:
     """One run (data/patrol/runs/<id> or data/capture/runs/<id>) into OUT/runs/<id>. DEPTH: "cloud", the point
     cloud the cockpit made of the run's depth frames, or "frames", the frames themselves."""

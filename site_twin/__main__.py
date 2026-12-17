@@ -337,7 +337,7 @@ def main() -> None:
     fc.add_argument("runs")
     fc.add_argument("source", type=Path)
     fc.add_argument("--name")
-    fc.add_argument("--cameras", help="the cockpit's address to ask the cameras of, or a cameras.json kept earlier")
+    fc.add_argument("--cameras", help="the cockpit's address to ask the cameras of, or a cameras.json kept earlier (default: the Kachaka's)")
     fc.add_argument("--depth", choices=("cloud", "frames"), default="cloud")
     b = sub.add_parser("build")  # every step in its order, as far as what is at hand allows (build.py)
     b.add_argument("source", type=Path)
@@ -552,8 +552,7 @@ def main() -> None:
         return
     if a.cmd == "from-cockpit":
         from . import from_cockpit  # needs amr-cockpit (not public yet); nothing else here does
-        cams = a.cameras or ""
-        cams = json.loads(Path(cams).read_text(encoding="utf-8")) if cams and Path(cams).is_file() else from_cockpit.cameras(cams) if cams else {}
+        cams = from_cockpit.chosen_cameras(a.cameras, said=lambda m: print(m, file=sys.stderr))
         print(json.dumps(from_cockpit.write(a.cockpit_data, [r for r in a.runs.split(",") if r], a.source, a.name or a.source.name,
                                             cams, robot_body(a.body), a.lidar_height, a.depth), ensure_ascii=False))
         return

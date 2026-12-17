@@ -29,6 +29,19 @@ def test_a_cockpits_records_are_made_a_source_and_read_back(tmp_path):
     assert src.run("c1").depth_points().tolist() == [[1.0, 2.0, 0.5], [1.0, 2.0, 2.5]] and not src.run("p1").has_depth()
 
 
+def test_a_cockpits_cameras_are_the_kachakas_when_none_are_given(tmp_path):
+    pytest.importorskip("amr_cockpit")
+    from site_twin import from_cockpit
+    said = []
+    cams = from_cockpit.chosen_cameras(None, said=said.append)
+    assert sorted(cams) == ["back", "front"] and len(cams["front"]["K"]) == 9 and said
+    cams["front"]["z"] = 0  # a copy: the defaults stay as they are
+    assert source.KACHAKA_CAMERAS["front"]["z"] == 0.0749
+    kept = tmp_path / "cameras.json"
+    kept.write_text(json.dumps(CAMS), encoding="utf-8")
+    assert from_cockpit.chosen_cameras(str(kept), said=said.append) == CAMS
+
+
 def test_a_run_from_before_the_map_was_drawn_again_is_moved_into_the_frame_of_now(tmp_path):
     pytest.importorskip("amr_cockpit")
     from amr_cockpit.maps import MapArchive
