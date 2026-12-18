@@ -108,8 +108,8 @@ footer { margin-top: 28px; color: var(--faint); font-size: .84rem; }
       <p>The second run is compared with the first the same way. It says how far two real runs of one route are apart: lidar noise, and whatever was moved between them. A scene is judged beside it.</p>
     </div>
     <div class="zh">
-      <p>把第一趟真機的光達掃描，在場景裡從同樣的位置、同樣的方向再掃一次，兩邊找到的東西畫在 5 cm 的格子上互相比：一邊每一個有東西的格子，到另一邊最近有東西的格子有多遠，兩個方向都算。這些距離的平均和第 95 百分位就是邊界偏差，門檻是 5 cm 和 15 cm。</p>
-      <p>第二趟真機用同樣的方法跟第一趟比，代表同一條路線兩趟真機本來就會差多少：光達的雜訊，加上兩趟之間被動過的東西。場景要放在這個數字旁邊看。</p>
+      <p>把第一趟實測的光達掃描，在場景裡從同樣的位置、同樣的方向再掃一次，兩邊找到的東西畫在 5 cm 的格子上互相比：一邊每一個有東西的格子，到另一邊最近有東西的格子有多遠，兩個方向都算。這些距離的平均和第 95 百分位就是邊界偏差，門檻是 5 cm 和 15 cm。</p>
+      <p>第二趟實測用同樣的方法跟第一趟比，代表同一條路線兩趟實測本來就會差多少：光達的雜訊，加上兩趟之間被動過的東西。場景要放在這個數字旁邊看。</p>
     </div>
   </details>
   <footer id="foot"></footer>
@@ -141,7 +141,7 @@ const T = {
         noneFail: "No single difference is larger than between two real runs: many small ones over the whole place add up. The map shows where they lie." },
   zh: { pass: "通過", fail: "不通過", unsure: "無法判斷",
         unsureSay: (d) => ({
-          runs: `兩趟真機之間平均差 ${d.baseline.deviation.mean_cm} cm，超過 5 cm 的門檻`,
+          runs: `兩趟實測之間平均差 ${d.baseline.deviation.mean_cm} cm，超過 5 cm 的門檻`,
           drift: `回到走過的地方時，同一面牆前後看到的位置平均差 ${Math.max(...Object.values(d.halves).filter((v) => v !== null))} cm，表示機器人估的位置漂掉了`,
           unchecked: "沒有一趟回到走過的地方，無法檢查輪子推算的位置偏了多少",
         })[d.unsure] + "：機器人不夠確定自己在哪裡，沒辦法用它的光達判斷場景。",
@@ -150,16 +150,16 @@ const T = {
         noneUnsure: "沒有列出差異：機器人自己的位置就不確定，分不出哪些是場景的差異。",
         passSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，在 5 cm 的門檻內。`,
         failSay: (d) => `機器人的光達看場景的邊界，平均差 ${d.mean_cm} cm，超過 5 cm 的門檻。`,
-        gap: "場景對現場", base: "兩趟真機之間", cells: "不同的格子",
-        avg: "平均", p95: "第 95 百分位", vs: "兩趟真機",
+        gap: "場景對現場", base: "兩趟實測之間", cells: "不同的格子",
+        avg: "平均", p95: "第 95 百分位", vs: "兩趟實測",
         missing: "場景缺了", extra: "場景多了",
         noPhoto: "錄影裡沒有拍到這裡的照片", at: "位置", photoOf: "機器人在這裡看到的，框起來的是差異",
-        others: (n) => n ? `另外 ${n} 處小差異沒有列出：都不比兩趟真機之間的差異大。` : "",
-        foot: (d) => d.reference ? `量的是 ${d.runs[0]}。` : `量的是 ${d.runs[0]}；兩趟真機：${d.runs[0]} 和 ${d.runs[1]}。`,
-        baseRef: "兩趟真機（範例辦公室的）", vsRef: "範例辦公室兩趟真機",
-        refNote: "只有一趟：先拿範例辦公室的兩趟真機當基準，結果僅供參考。同一條路線再錄一趟，才能用你場地自己的基準判斷。",
-        none: "沒有比兩趟真機之間差異更大的地方。",
-        noneFail: "沒有哪一處比兩趟真機之間的差異大，是整個場地很多小差異加起來超過門檻。地圖上可以看到分布在哪裡。" } };
+        others: (n) => n ? `另外 ${n} 處小差異沒有列出：都不比兩趟實測之間的差異大。` : "",
+        foot: (d) => d.reference ? `量的是 ${d.runs[0]}。` : `量的是 ${d.runs[0]}；兩趟實測：${d.runs[0]} 和 ${d.runs[1]}。`,
+        baseRef: "兩趟實測（範例辦公室的）", vsRef: "範例辦公室兩趟實測",
+        refNote: "只有一趟：先拿範例辦公室的兩趟實測當基準，結果僅供參考。同一條路線再錄一趟，才能用你場地自己的基準判斷。",
+        none: "沒有比兩趟實測之間差異更大的地方。",
+        noneFail: "沒有哪一處比兩趟實測之間的差異大，是整個場地很多小差異加起來超過門檻。地圖上可以看到分布在哪裡。" } };
 let lang = "en", picked = 0;
 const ok = D.passed;
 const size = (d) => `${d.w.toFixed(2)} × ${d.h.toFixed(2)} m`;

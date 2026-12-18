@@ -176,7 +176,7 @@ def beyond(m: dict) -> list[tuple[str, str, str, str]]:
          c and c.get("semantic_accuracy") and f"{c['semantic_accuracy']['model']} 自己判，{c['semantic_accuracy']['things']} 塊裡 "
          f"{c['semantic_accuracy']['alike']} 塊跟核准的一樣", "content --model"),
         ("幾何與感測", "外觀保真度（Appearance Fidelity）", None, "要畫面層，和同位置的實拍"),
-        ("幾何與感測", "感測器模型保真度（Sensor Model Fidelity）", None, "要真機在玻璃、反光面前錄光達"),
+        ("幾何與感測", "感測器模型保真度（Sensor Model Fidelity）", None, "要實體機器人在玻璃、反光面前錄光達"),
         ("物理與機構", "物理參數保真度（Physical Parameter Fidelity）", None, "要現場秤重、量推動阻力"),
         ("物理與機構", "關節保真度（Articulation Fidelity）", None, "要現場量門的鉸鏈、開角"),
         ("行為", "任務保真度（Task-level Fidelity）",
@@ -185,7 +185,7 @@ def beyond(m: dict) -> list[tuple[str, str, str, str]]:
          f"路徑偏差 {tf['path_deviation_m'] * 100:.0f} cm（現場自己兩趟之間 {tf['path_baseline_m'] * 100:.0f} cm）。"
          + _task_judged(tf) + "兩邊的導航軟體可能不同，差距裡有軟體的差", "task-fidelity 指令：同一條路線在現場和場景裡各跑幾趟"),
         ("行為", "感知一致性（Perception Consistency）", None, "要畫面層；同位置的算圖和實拍給同一個模型判讀"),
-        ("行為", "機器人模型保真度（Robot Model Fidelity）", None, "要真機跑一組標準動作"),
+        ("行為", "機器人模型保真度（Robot Model Fidelity）", None, "要實體機器人跑一組標準動作"),
         ("時效", "場景漂移率（Scene Drift）",
          dr and f"對 {dr['run']} 那一趟：佔據邊界偏差平均 {dr['deviation_cm']['mean_cm']} cm、第 95 百分位 {dr['deviation_cm']['p95_cm']} cm", "drift 指令"),
     ]
